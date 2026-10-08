@@ -1,10 +1,10 @@
-<p align="center">
+<p align="right">
   <img src="static/logo.svg" width="128" alt="Logo de Hermione : un livre ouvert et une baguette magique">
 </p>
 
-<h1 align="center">Hermione</h1>
+<h1 align="right">Hermione</h1>
 
-<p align="center">
+<p align="right">
   Hermione Granger, version numérique, qui t'aide à lire et à vraiment comprendre les articles de recherche.
 </p>
 
