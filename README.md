@@ -50,7 +50,8 @@ Le modèle de langage utilisé est Google Gemini, via l'offre gratuite de Google
 ### Le reste
 
 - Une bibliothèque de tous tes articles, avec leur statut (test validé, fiche dans Anytype).
-- Un mode clair et un mode sombre, avec une option pour assombrir aussi les pages du PDF.
+- Trois thèmes : Gryffondor (rouge et ocre, par défaut), Jour et Nuit. En mode Nuit, une option assombrit aussi les pages du PDF.
+- Si tu places une image `static/hermione.jpg` (portrait carré), elle apparaît sur la page d'accueil et à côté des réponses de l'assistante. Ce fichier n'est pas versionné.
 - Toutes les données (PDF, traductions, conversations, vocabulaire) restent dans le dossier `data/` sur ta machine.
 
 ## Installation
@@ -153,7 +154,7 @@ app/
 static/
   index.html         interface
   css/ js/           styles et logique de l'interface
-  vendor/            PDF.js, marked, DOMPurify
+  vendor/            PDF.js, marked, DOMPurify, polices
 tools/
   setup_anytype.py   configuration interactive d'Anytype
 ```
@@ -166,6 +167,8 @@ tools/
 - **L'ancienne interface s'affiche après une mise à jour** : recharge la page avec Ctrl+F5.
 
 ## Crédits
+
+Polices [Alegreya](https://github.com/huertatipografica/Alegreya), Alegreya Sans et [Cinzel Decorative](https://github.com/NDISCOVER/Cinzel), sous licence SIL Open Font License, incluses dans `static/vendor/fonts`.
 
 Construit avec [FastAPI](https://fastapi.tiangolo.com), [PyMuPDF](https://pymupdf.readthedocs.io), [PDF.js](https://mozilla.github.io/pdf.js/), [marked](https://marked.js.org) et [DOMPurify](https://github.com/cure53/DOMPurify). Les sources sont retrouvées grâce à [Crossref](https://www.crossref.org), [OpenAlex](https://openalex.org) et [Unpaywall](https://unpaywall.org).
 

@@ -295,7 +295,7 @@ async function loadStatus() {
 }
 
 const html = document.documentElement;
-const themeButton = $("#theme-toggle");
+const themeButtons = document.querySelectorAll("[data-theme-choice]");
 const pdfButton = $("#pdf-toggle");
 
 function remember(key, value) {
@@ -306,17 +306,18 @@ function remember(key, value) {
 
 function syncThemeControls() {
   const dark = html.dataset.theme === "dark";
-  themeButton.setAttribute("aria-label", dark ? "Passer en mode clair" : "Passer en mode sombre");
-  themeButton.title = themeButton.getAttribute("aria-label");
+  for (const button of themeButtons) button.setAttribute("aria-pressed", button.dataset.themeChoice === html.dataset.theme);
   pdfButton.hidden = !dark;
   pdfButton.setAttribute("aria-pressed", html.dataset.pdf === "dark");
 }
 
-themeButton.addEventListener("click", () => {
-  html.dataset.theme = html.dataset.theme === "dark" ? "light" : "dark";
-  remember("theme", html.dataset.theme);
-  syncThemeControls();
-});
+for (const button of themeButtons) {
+  button.addEventListener("click", () => {
+    html.dataset.theme = button.dataset.themeChoice;
+    remember("theme", html.dataset.theme);
+    syncThemeControls();
+  });
+}
 
 pdfButton.addEventListener("click", () => {
   html.dataset.pdf = html.dataset.pdf === "dark" ? "light" : "dark";

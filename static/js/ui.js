@@ -59,3 +59,7 @@ export function setBusy(button, busy, label) {
     button.disabled = false;
   }
 }
+
+export function portrait(size = "") {
+  return el("img", { class: `portrait ${size}`.trim(), src: "/hermione.jpg", alt: "", onerror: (event) => event.target.remove() });
+}

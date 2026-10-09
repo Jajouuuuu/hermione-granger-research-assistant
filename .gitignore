@@ -6,3 +6,4 @@ data/
 .env.*
 !.env.example
 *.bat
+static/hermione.jpg

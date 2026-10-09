@@ -1,6 +1,6 @@
 import { api } from "./api.js";
 import { on, state } from "./state.js";
-import { el, markdown, toast } from "./ui.js";
+import { el, markdown, portrait, toast } from "./ui.js";
 import * as viewer from "./viewer.js";
 
 const SUGGESTIONS = [
@@ -30,6 +30,7 @@ function bubble(role, content, ctx) {
   return el(
     "div",
     { class: `bubble bubble-${role}` },
+    role === "assistant" ? el("div", { class: "bubble-author" }, portrait("is-small"), "Hermione") : null,
     ctx?.text ? el("blockquote", { class: "bubble-quote" }, `p. ${ctx.page} : ${ctx.text.slice(0, 220)}${ctx.text.length > 220 ? "…" : ""}`) : null,
     body,
   );
@@ -40,7 +41,12 @@ function renderEmpty() {
     el(
       "div",
       { class: "empty" },
-      el("p", {}, "Pose une question sur l'article. Les réponses renvoient aux pages du PDF."),
+      el(
+        "div",
+        { class: "chat-welcome" },
+        portrait("is-medium"),
+        el("p", {}, "Pose ta question sur l'article. Hermione répond en citant les pages du PDF."),
+      ),
       el(
         "div",
         { class: "suggestions" },

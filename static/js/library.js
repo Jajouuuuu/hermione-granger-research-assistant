@@ -1,5 +1,5 @@
 import { api } from "./api.js";
-import { el, formatDate, spinner, toast } from "./ui.js";
+import { el, formatDate, portrait, spinner, toast } from "./ui.js";
 
 const root = document.getElementById("library");
 
@@ -68,8 +68,13 @@ export async function renderLibrary({ onOpen, onUpload }) {
   const header = el(
     "div",
     { class: "library-head" },
-    el("h1", { class: "library-title" }, "Mes lectures"),
-    el("p", { class: "muted" }, "Glisse un PDF n'importe où dans la fenêtre pour l'ajouter."),
+    portrait(),
+    el(
+      "div",
+      {},
+      el("h1", { class: "library-title" }, "Mes lectures"),
+      el("p", {}, "Glisse un PDF n'importe où dans la fenêtre pour l'ajouter."),
+    ),
   );
 
   if (!docs.length) {
