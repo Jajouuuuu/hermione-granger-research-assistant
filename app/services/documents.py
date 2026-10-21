@@ -4,7 +4,7 @@ import logging
 from pydantic import BaseModel, Field
 
 from .. import prompts
-from ..core import gemini, store
+from ..core import llm, store
 from ..llm import LLMError
 from ..pdf_parser import extract_layout
 
@@ -51,7 +51,7 @@ _metadata_tasks: dict[str, asyncio.Task] = {}
 
 
 async def _extract_metadata(doc_id: str) -> dict:
-    result = await gemini.json(prompts.METADATA_PROMPT, Metadata, doc_id=doc_id, fast=True, temperature=0)
+    result = await llm.json(prompts.METADATA_PROMPT, Metadata, doc_id=doc_id, fast=True, temperature=0)
     meta = store.get_meta(doc_id)
     changes = {"metadata": result.model_dump()}
     if result.title:

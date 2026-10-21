@@ -109,3 +109,14 @@ Identifie le terme surligné et explique-le.
 - in_context : ce que le terme désigne précisément dans cet article, en 1 à 2 phrases
 - domain : "info" (informatique, mathématiques, statistiques, méthodes numériques), "paleo" (paléontologie, paléoanthropologie, anatomie, évolution) ou "autre"
 - related : 0 à 4 termes liés utiles à connaître"""
+
+CLASSIFY_PROMPT = """Range cet article scientifique dans la catégorie de bibliothèque qui lui correspond le mieux.
+Catégories disponibles :
+{categories}
+
+Réponds avec le nom exact d'une catégorie de la liste. Si aucune ne convient vraiment, réponds « {other} ».
+
+Titre : {title}
+Revue : {journal}
+Résumé : {abstract}
+Début de l'article : {excerpt}"""

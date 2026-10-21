@@ -1,9 +1,8 @@
 from typing import AsyncIterator
 
-from google.genai import types
-
 from .. import prompts
-from ..core import gemini, settings, store
+from ..core import llm, settings, store
+from ..llm import Message
 from ..storage import now_iso
 
 HISTORY = "chat.json"
@@ -28,20 +27,16 @@ def build_question(message: str, context: dict | None) -> str:
     return prompts.EXPLAIN_CONTEXT.format(page=context.get("page", "?"), text=context["text"], question=message)
 
 
-async def ask(doc_id: str, message: str, context: dict | None = None) -> AsyncIterator[str]:
+async def ask(doc_id: str, message: str, context: dict | None = None, report: dict | None = None) -> AsyncIterator[str]:
     question = build_question(message, context)
-    contents = [
-        types.Content(role="user", parts=[types.Part.from_text(text=prompts.CHAT_PRIMER)]),
-        types.Content(role="model", parts=[types.Part.from_text(text=prompts.CHAT_PRIMER_ACK)]),
-    ]
+    messages = [Message("user", prompts.CHAT_PRIMER), Message("assistant", prompts.CHAT_PRIMER_ACK)]
     for turn in history(doc_id)[-MAX_TURNS:]:
-        role = "model" if turn["role"] == "assistant" else "user"
-        contents.append(types.Content(role=role, parts=[types.Part.from_text(text=turn["prompt"])]))
-    contents.append(types.Content(role="user", parts=[types.Part.from_text(text=question)]))
+        messages.append(Message("assistant" if turn["role"] == "assistant" else "user", turn["prompt"]))
+    messages.append(Message("user", question))
 
     system = prompts.CHAT_SYSTEM.format(thesis=prompts.thesis_line(settings.thesis_topic))
     answer = []
-    async for chunk in gemini.stream(contents, doc_id=doc_id, system=system):
+    async for chunk in llm.stream(messages, doc_id=doc_id, system=system, report=report):
         answer.append(chunk)
         yield chunk
 

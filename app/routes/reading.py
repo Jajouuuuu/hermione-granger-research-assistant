@@ -11,6 +11,7 @@ from ..services import chat, references, translation, vocabulary
 router = APIRouter(prefix="/api/documents/{doc_id}", tags=["lecture"])
 
 STREAM_ERROR = "\u0000"
+PROVIDER_MARK = "\u0001"
 
 
 class TranslateRequest(BaseModel):
@@ -54,8 +55,13 @@ async def ask(doc_id: str, body: ChatRequest):
     context = body.context.model_dump() if body.context else None
 
     async def stream():
+        record: dict = {}
+        announced = False
         try:
-            async for chunk in chat.ask(doc_id, body.message, context):
+            async for chunk in chat.ask(doc_id, body.message, context, report=record):
+                if not announced:
+                    announced = True
+                    yield f"{PROVIDER_MARK}{record.get('provider', '')}{PROVIDER_MARK}"
                 yield chunk
         except LLMError as exc:
             yield f"{STREAM_ERROR}{exc}"

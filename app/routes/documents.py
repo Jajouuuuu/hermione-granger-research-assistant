@@ -2,7 +2,7 @@ from fastapi import APIRouter, BackgroundTasks, HTTPException, UploadFile
 from fastapi.responses import FileResponse
 
 from ..core import store
-from ..services import documents, vocabulary
+from ..services import categories, documents, vocabulary
 from ..services.translation import cached_translations
 
 router = APIRouter(prefix="/api/documents", tags=["documents"])
@@ -30,6 +30,8 @@ async def upload(file: UploadFile, background: BackgroundTasks):
         raise HTTPException(400, f"Impossible de lire ce PDF : {exc}") from exc
     if not meta.get("metadata"):
         background.add_task(documents.ensure_metadata_quietly, meta["id"])
+    if created:
+        background.add_task(categories.classify_quietly, meta["id"])
     return {**meta, "created": created}
 
 

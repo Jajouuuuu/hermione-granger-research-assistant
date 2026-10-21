@@ -3,7 +3,7 @@ from datetime import datetime
 from pydantic import BaseModel, Field
 
 from .. import prompts
-from ..core import anytype, gemini, settings, store
+from ..core import anytype, llm, settings, store
 from ..storage import now_iso
 from .anytype import AnytypeError, fold
 from . import vocabulary
@@ -37,7 +37,7 @@ async def get_synthesis(doc_id: str, refresh: bool = False) -> dict:
     if meta.get("synthesis") and not refresh:
         return meta["synthesis"]
     prompt = prompts.SYNTHESIS_PROMPT.format(thesis=prompts.thesis_line(settings.thesis_topic))
-    result = await gemini.json(prompt, Synthesis, doc_id=doc_id, temperature=0.3)
+    result = await llm.json(prompt, Synthesis, doc_id=doc_id, temperature=0.3)
     data = result.model_dump()
     data["tags"] = [t for t in dict.fromkeys(fold(t) for t in data["tags"]) if t in TAG_KEYS] or ["paleo"]
     store.update_meta(doc_id, synthesis=data)

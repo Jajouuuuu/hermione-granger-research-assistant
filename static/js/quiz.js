@@ -70,7 +70,7 @@ function renderIntro() {
 
 async function generate(button) {
   setBusy(button, true, "Préparation des questions…");
-  root.querySelector(".quiz-intro")?.append(spinner("Gemini relit l'article pour écrire les questions."));
+  root.querySelector(".quiz-intro")?.append(spinner("Hermione relit l'article pour écrire les questions."));
   try {
     const data = await api.newQuiz(state.doc.id);
     quiz = data.quiz;

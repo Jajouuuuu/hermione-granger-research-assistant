@@ -4,7 +4,7 @@ import uuid
 from pydantic import BaseModel, Field
 
 from .. import prompts
-from ..core import gemini, store
+from ..core import llm, store
 from ..pdf_parser import locate_term
 from ..storage import now_iso
 from .documents import get_layout
@@ -59,7 +59,7 @@ async def add(doc_id: str, text: str, paragraph_id: str, side: str) -> dict:
 
     translation = (await translate(doc_id, [paragraph_id])).get(paragraph_id, "")
     meta = store.get_meta(doc_id)
-    result = await gemini.json(
+    result = await llm.json(
         prompts.VOCABULARY_PROMPT.format(
             title=meta.get("title", ""),
             side="la traduction française" if side == "fr" else "le texte original",

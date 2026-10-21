@@ -8,7 +8,7 @@ import httpx
 from pydantic import BaseModel, Field
 
 from .. import prompts
-from ..core import gemini, settings, store
+from ..core import llm, settings, store
 from ..pdf_parser import find_doi, references_text
 from ..storage import now_iso
 from .documents import get_layout
@@ -131,9 +131,9 @@ async def _resolve(client: httpx.AsyncClient, semaphore: asyncio.Semaphore, inde
 async def _extract(doc_id: str) -> list[Reference]:
     text = references_text(get_layout(doc_id))
     if len(text) > 400:
-        result = await gemini.json(prompts.REFERENCES_PROMPT.format(text=text), ReferenceList, fast=True, temperature=0)
+        result = await llm.json(prompts.REFERENCES_PROMPT.format(text=text), ReferenceList, fast=True, temperature=0)
     else:
-        result = await gemini.json(prompts.REFERENCES_FROM_PDF, ReferenceList, doc_id=doc_id, fast=True, temperature=0)
+        result = await llm.json(prompts.REFERENCES_FROM_PDF, ReferenceList, doc_id=doc_id, fast=True, temperature=0)
     return [r for r in result.references if r.title or r.authors]
 
 

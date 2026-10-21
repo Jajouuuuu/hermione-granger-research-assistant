@@ -1,3 +1,5 @@
+import { emit } from "./state.js";
+
 async function request(method, url, body) {
   const options = { method, headers: {} };
   if (body instanceof FormData) {
@@ -7,6 +9,8 @@ async function request(method, url, body) {
     options.body = JSON.stringify(body);
   }
   const response = await fetch(url, options);
+  const provider = response.headers.get("X-LLM-Provider");
+  if (provider) emit("provider-used", provider);
   if (!response.ok) {
     let message = `Erreur ${response.status}`;
     try {
@@ -21,6 +25,7 @@ async function request(method, url, body) {
 }
 
 const STREAM_ERROR = "\u0000";
+const PROVIDER_MARK = "\u0001";
 
 export const api = {
   status: () => request("GET", "/api/status"),
@@ -45,6 +50,13 @@ export const api = {
   addVocabulary: (id, text, paragraphId, side) =>
     request("POST", `/api/documents/${id}/vocabulary`, { text, paragraph_id: paragraphId, side }),
   removeVocabulary: (id, entryId) => request("DELETE", `/api/documents/${id}/vocabulary/${entryId}`),
+  categories: () => request("GET", "/api/categories"),
+  createCategory: (name) => request("POST", "/api/categories", { name }),
+  renameCategory: (id, name) => request("PATCH", `/api/categories/${id}`, { name }),
+  deleteCategory: (id) => request("DELETE", `/api/categories/${id}`),
+  classifyAll: () => request("POST", "/api/categories/classify"),
+  classify: (id) => request("POST", `/api/documents/${id}/classify`),
+  setCategory: (id, category) => request("PUT", `/api/documents/${id}/category`, { category }),
   exportAnytype: (id, force = false) => request("POST", `/api/documents/${id}/anytype`, { force }),
 
   async ask(id, message, context, onChunk) {
@@ -62,15 +74,28 @@ export const api = {
     }
     const reader = response.body.getReader();
     const decoder = new TextDecoder();
+    let raw = "";
+    let provider = "";
     let text = "";
     while (true) {
       const { value, done } = await reader.read();
       if (done) break;
-      text += decoder.decode(value, { stream: true });
-      const errorAt = text.indexOf(STREAM_ERROR);
-      if (errorAt >= 0) throw new Error(text.slice(errorAt + 1));
-      onChunk(text);
+      raw += decoder.decode(value, { stream: true });
+      const errorAt = raw.indexOf(STREAM_ERROR);
+      if (errorAt >= 0) throw new Error(raw.slice(errorAt + 1));
+      if (raw.startsWith(PROVIDER_MARK)) {
+        const end = raw.indexOf(PROVIDER_MARK, 1);
+        if (end < 0) continue;
+        if (!provider) {
+          provider = raw.slice(1, end);
+          emit("provider-used", provider);
+        }
+        text = raw.slice(end + 1);
+      } else {
+        text = raw;
+      }
+      onChunk(text, provider);
     }
-    return text;
+    return { text, provider };
   },
 };

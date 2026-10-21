@@ -266,6 +266,15 @@ export function setZoom(value) {
   emit("zoom-change", zoom);
 }
 
+export function fitWidth() {
+  if (!pages.length) return;
+  setZoom(Math.min((container.clientWidth - 64) / pages[0].width, 1.6));
+}
+
+export function pageCount() {
+  return pages.length;
+}
+
 export function getZoom() {
   return zoom;
 }

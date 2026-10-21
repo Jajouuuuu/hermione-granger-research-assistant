@@ -100,6 +100,16 @@ class DocumentStore:
         with self._lock:
             path.unlink(missing_ok=True)
 
+    def read_shared(self, name: str, default: Any = None) -> Any:
+        return self._read(self.root.parent / name, default)
+
+    def update_shared(self, name: str, fn: Callable[[Any], Any], default: Any = None) -> Any:
+        path = self.root.parent / name
+        with self._lock:
+            updated = fn(self._read(path, default))
+            self._write(path, updated)
+            return updated
+
     @staticmethod
     def _read(path: Path, default: Any) -> Any:
         try:

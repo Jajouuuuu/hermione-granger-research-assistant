@@ -12,7 +12,7 @@ const list = el("div", { class: "vlist" });
 const pending = new Map();
 const unseen = new Set();
 const badge = el("span", { class: "tab-badge", hidden: true, "aria-hidden": "true" });
-const tabButton = document.querySelector('.tab[data-tab="vocabulary"]');
+const tabButton = document.querySelector('.nav-item[data-tab="vocabulary"]');
 tabButton.append(badge);
 
 function updateBadge() {
@@ -27,7 +27,7 @@ function updateBadge() {
 }
 
 function panelVisible() {
-  return !root.hidden;
+  return !root.hidden && !document.getElementById("reader").classList.contains("is-panel-closed");
 }
 
 root.append(el("div", { class: "panel-toolbar" }, search, counter), list);

@@ -21,6 +21,14 @@ class Settings(BaseSettings):
     gemini_model: str = "gemini-3.5-flash"
     gemini_fast_model: str = "gemini-3.5-flash-lite"
 
+    fallback_order: str = "cohere,openrouter"
+    cohere_api_key: str = ""
+    cohere_model: str = "command-a-plus-05-2026"
+    cohere_fast_model: str = "command-r7b-12-2024"
+    openrouter_api_key: str = ""
+    openrouter_model: str = "google/gemma-4-31b-it:free"
+    openrouter_fast_model: str = "google/gemma-4-26b-a4b-it:free"
+
     thesis_topic: str = ""
     contact_email: str = ""
     openalex_api_key: str = ""

@@ -3,7 +3,7 @@ import asyncio
 from pydantic import BaseModel
 
 from .. import prompts
-from ..core import gemini, store
+from ..core import llm, store
 from .documents import get_layout
 
 CACHE = "translations.json"
@@ -41,7 +41,7 @@ def _batches(paragraphs: list[dict]) -> list[list[dict]]:
 
 async def _translate_batch(title: str, batch: list[dict]) -> dict[str, str]:
     listing = "\n\n".join(f"[{p['id']}]\n{p['text']}" for p in batch)
-    result = await gemini.json(
+    result = await llm.json(
         prompts.TRANSLATION_PROMPT.format(title=title, paragraphs=listing),
         TranslationBatch,
         system=prompts.TRANSLATION_SYSTEM,

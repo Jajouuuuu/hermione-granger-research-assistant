@@ -7,3 +7,4 @@ data/
 !.env.example
 *.bat
 static/hermione.jpg
+static/vendor/fonts/harry-p.ttf

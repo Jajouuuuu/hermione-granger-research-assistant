@@ -103,7 +103,12 @@ export async function submit(text) {
 
   const docId = state.doc.id;
   try {
-    await api.ask(docId, message, ctx, (partial) => {
+    let tagged = false;
+    await api.ask(docId, message, ctx, (partial, provider) => {
+      if (!tagged && provider && provider !== "Gemini") {
+        tagged = true;
+        answer.querySelector(".bubble-author")?.append(el("span", { class: "bubble-via" }, `via ${provider}`));
+      }
       answer.querySelector(".bubble-body").innerHTML = markdown(partial);
       scrollDown();
     });

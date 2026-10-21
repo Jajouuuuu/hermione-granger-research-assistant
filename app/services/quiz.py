@@ -4,7 +4,7 @@ import uuid
 from pydantic import BaseModel, Field
 
 from .. import prompts
-from ..core import gemini, settings, store
+from ..core import llm, settings, store
 from ..storage import now_iso
 
 QUIZ = "quiz.json"
@@ -58,10 +58,10 @@ def current(doc_id: str) -> dict | None:
 
 async def generate(doc_id: str) -> dict:
     count = settings.quiz_questions
-    result = await gemini.json(prompts.QUIZ_PROMPT.format(count=count), GeneratedQuiz, doc_id=doc_id, temperature=0.7)
+    result = await llm.json(prompts.QUIZ_PROMPT.format(count=count), GeneratedQuiz, doc_id=doc_id, temperature=0.7)
     questions = [_shuffle(q) for q in result.questions if len(q.choices) >= 2][:count]
     if len(questions) < count:
-        raise QuizError("Gemini a généré un test incomplet. Relance la génération.")
+        raise QuizError("Le modèle a généré un test incomplet. Relance la génération.")
 
     previous = store.read_json(doc_id, QUIZ) or {}
     quiz = {
