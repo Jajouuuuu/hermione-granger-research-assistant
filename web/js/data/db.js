@@ -75,6 +75,7 @@ function authError(error) {
   if (/email not confirmed/i.test(text)) return "Confirme d'abord ton adresse e-mail grâce au lien reçu.";
   if (/already registered/i.test(text)) return "Un compte existe déjà avec cette adresse : connecte-toi.";
   if (/password should be/i.test(text)) return "Le mot de passe doit contenir au moins 6 caractères.";
+  if (/email rate limit/i.test(text)) return "Supabase a atteint sa limite d'envoi d'e-mails (quelques-uns par heure tant qu'aucun service d'e-mail n'est configuré). Réessaie plus tard, ou demande à l'administratrice de créer ton compte.";
   if (/rate limit/i.test(text)) return "Trop de tentatives : réessaie dans quelques minutes.";
   return text;
 }

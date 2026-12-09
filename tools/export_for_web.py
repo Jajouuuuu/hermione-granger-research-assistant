@@ -79,44 +79,70 @@ def synthesis(data: dict) -> dict:
     return data
 
 
-def export(data_dir: Path, output: Path) -> None:
-    records, files = [], []
-    categories = read(data_dir / "categories.json")
-    if categories:
-        records.append({"id": "categories", "kind": "categories", "paper_id": None, "data": categories})
+PART_SIZE = 40 * 1024 * 1024
 
-    documents = sorted((data_dir / "documents").glob("*/meta.json"))
-    for meta_path in documents:
-        folder = meta_path.parent
-        meta = read(meta_path)
-        doc_id = meta["id"]
-        records.append({"id": doc_id, "kind": "paper", "paper_id": None, "data": paper_record(meta)})
-        for name, kind in DOCS.items():
-            value = read(folder / name)
-            if value is not None:
-                records.append({"id": f"{doc_id}/{kind}", "kind": "doc", "paper_id": doc_id, "data": value})
-        translations = read(folder / "translations.json")
-        if translations:
-            records.append({"id": f"{doc_id}/translations", "kind": "doc", "paper_id": doc_id, "data": {"fr": translations}})
-        entries = read(folder / "vocabulary.json")
-        if entries:
-            records.append({"id": f"{doc_id}/vocabulary", "kind": "doc", "paper_id": doc_id, "data": vocabulary(entries)})
-        if meta.get("synthesis"):
-            records.append({"id": f"{doc_id}/synthesis", "kind": "doc", "paper_id": doc_id, "data": synthesis(meta["synthesis"])})
-        pdf = folder / "paper.pdf"
-        if pdf.exists():
-            files.append({"path": f"{doc_id}/paper.pdf", "type": "application/pdf", "data": base64.b64encode(pdf.read_bytes()).decode()})
-        print(f"  {meta.get('title', doc_id)[:70]}")
 
+def document_records(folder: Path) -> tuple[list[dict], list[Path], dict]:
+    meta = read(folder / "meta.json")
+    doc_id = meta["id"]
+    records = [{"id": doc_id, "kind": "paper", "paper_id": None, "data": paper_record(meta)}]
+    for name, kind in DOCS.items():
+        value = read(folder / name)
+        if value is not None:
+            records.append({"id": f"{doc_id}/{kind}", "kind": "doc", "paper_id": doc_id, "data": value})
+    translations = read(folder / "translations.json")
+    if translations:
+        records.append({"id": f"{doc_id}/translations", "kind": "doc", "paper_id": doc_id, "data": {"fr": translations}})
+    entries = read(folder / "vocabulary.json")
+    if entries:
+        records.append({"id": f"{doc_id}/vocabulary", "kind": "doc", "paper_id": doc_id, "data": vocabulary(entries)})
+    if meta.get("synthesis"):
+        records.append({"id": f"{doc_id}/synthesis", "kind": "doc", "paper_id": doc_id, "data": synthesis(meta["synthesis"])})
+    pdf = folder / "paper.pdf"
+    return records, [pdf] if pdf.exists() else [], meta
+
+
+def write_part(path: Path, records: list[dict], pdfs: list[tuple[str, Path]]) -> None:
     bundle = {
         "format": "hermione-backup",
         "version": 1,
         "exported_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "records": records,
-        "files": files,
+        "files": [{"path": name, "type": "application/pdf", "data": base64.b64encode(pdf.read_bytes()).decode()} for name, pdf in pdfs],
     }
-    output.write_text(json.dumps(bundle, ensure_ascii=False), encoding="utf-8")
-    print(f"{len(documents)} articles exportés dans {output}")
+    with path.open("w", encoding="utf-8") as handle:
+        json.dump(bundle, handle, ensure_ascii=False)
+
+
+def export(data_dir: Path, output: Path) -> None:
+    output.parent.mkdir(parents=True, exist_ok=True)
+    stem = output.with_suffix("")
+    parts: list[tuple[list[dict], list[tuple[str, Path]]]] = [([], [])]
+    size = 0
+    categories = read(data_dir / "categories.json")
+    if categories:
+        parts[0][0].append({"id": "categories", "kind": "categories", "paper_id": None, "data": categories})
+
+    documents = sorted((data_dir / "documents").glob("*/meta.json"))
+    for meta_path in documents:
+        records, pdf_paths, meta = document_records(meta_path.parent)
+        weight = sum(p.stat().st_size for p in pdf_paths)
+        if size and size + weight > PART_SIZE:
+            parts.append(([], []))
+            size = 0
+        parts[-1][0].extend(records)
+        parts[-1][1].extend((f"{meta['id']}/paper.pdf", p) for p in pdf_paths)
+        size += weight
+        print(f"  {meta.get('title', meta['id'])[:70]}")
+
+    written = []
+    for index, (records, pdfs) in enumerate(parts, start=1):
+        path = Path(f"{stem}-{index}.json")
+        write_part(path, records, pdfs)
+        written.append(path)
+    print(f"{len(documents)} articles exportés en {len(written)} fichier(s) :")
+    for path in written:
+        print(f"  {path}")
 
 
 def main() -> None:

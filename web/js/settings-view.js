@@ -302,7 +302,7 @@ function anytypeSection() {
 function dataSection() {
   const exportButton = el("button", { class: "btn", type: "button" }, "Télécharger une sauvegarde");
   const importButton = el("button", { class: "btn", type: "button" }, "Importer une sauvegarde");
-  const file = el("input", { type: "file", accept: "application/json,.json", hidden: true });
+  const file = el("input", { type: "file", accept: "application/json,.json", multiple: true, hidden: true });
   const progress = el("span", { class: "small muted" });
   exportButton.addEventListener("click", async () => {
     setBusy(exportButton, true, "Préparation…");
@@ -318,15 +318,21 @@ function dataSection() {
   });
   importButton.addEventListener("click", () => file.click());
   file.addEventListener("change", async () => {
-    if (!file.files[0]) return;
+    const files = [...file.files];
+    if (!files.length) return;
     setBusy(importButton, true, "Import…");
+    let papers = 0;
     try {
-      const { papers } = await importBundle(file.files[0], (i, n) => (progress.textContent = `${i}/${n}`));
+      for (const [index, part] of files.entries()) {
+        const prefix = files.length > 1 ? `Fichier ${index + 1}/${files.length} : ` : "";
+        const result = await importBundle(part, (i, n) => (progress.textContent = `${prefix}${i}/${n}`));
+        papers += result.papers;
+      }
       progress.textContent = "";
       await loadCatalog();
       toast(`${papers} article${papers > 1 ? "s" : ""} importé${papers > 1 ? "s" : ""}`);
     } catch (error) {
-      toast(error.message, "error");
+      toast(`${error.message}${papers ? ` (${papers} article${papers > 1 ? "s" : ""} déjà importé${papers > 1 ? "s" : ""})` : ""}`, "error");
     } finally {
       setBusy(importButton, false);
       file.value = "";
