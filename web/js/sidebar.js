@@ -85,6 +85,7 @@ export function render() {
       navLink({ href: "#/cat/unsorted", iconName: "inbox", label: "À classer", count: unsorted, active: current.categoryId === "unsorted", dropId: null }),
     );
   }
+  if (!catalog.categories.length) links.unshift(el("p", { class: "side-hint label" }, "Aucune catégorie : crée la première avec le « + »."));
   categoryNav.replaceChildren(...links);
 
   const recents = recentDocs();

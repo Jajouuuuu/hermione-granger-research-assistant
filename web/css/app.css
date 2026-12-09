@@ -2143,3 +2143,4 @@ svg.ink { position: absolute; inset: 0; width: 100%; height: 100%; overflow: vis
 .lang-select { width: auto; font-weight: 700; color: var(--accent); }
 
 body[data-nopdf] .annot-tools, body[data-nopdf] .zoom, body[data-nopdf] .page-value { display: none; }
+.side-hint { margin: 2px 12px 6px; font-size: 13.5px; line-height: 1.35; color: var(--bar-muted); white-space: normal; }

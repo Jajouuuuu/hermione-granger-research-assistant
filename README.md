@@ -20,8 +20,8 @@ Le modèle de langage principal est Google Gemini, via l'offre gratuite de Googl
 
 ### Bibliothèque et catalogue
 
-- Les articles sont rangés par catégorie : segmentation, reconstruction virtuelle, symétrisation, paléoanthropologie, paléoanthropologie virtuelle, morphométrie géométrique, etc. Chaque personne peut créer, renommer et supprimer ses propres catégories.
-- À l'import, Hermione range l'article toute seule dans la catégorie qui lui correspond le mieux. Pour le changer de catégorie, glisse-le sur une catégorie du menu de gauche ou choisis-la dans sa fiche.
+- Les articles sont rangés par catégorie. Chaque compte crée ses propres catégories avec le « + » du menu (par exemple segmentation, reconstruction virtuelle, symétrisation, paléoanthropologie…), et peut les renommer ou les supprimer. Un nouveau compte commence sans aucune catégorie.
+- À l'import, Hermione range l'article toute seule dans la catégorie qui lui correspond le mieux parmi celles du compte. Pour le changer de catégorie, glisse-le sur une catégorie du menu de gauche ou choisis-la dans sa fiche.
 - Tu peux importer plusieurs PDF d'un coup, depuis le bouton « Importer des PDF » ou en les glissant dans la fenêtre.
 - Le catalogue présente toute la bibliothèque sous forme de tableau ou de fiches. Il se trie par titre, année, revue, catégorie, état de lecture ou date d'ajout. Il se filtre par catégorie, état de lecture (à lire, en cours, lu), type de document, période, présence de notes, test validé, PDF manquant ou présence dans Zotero.
 - Depuis le catalogue, une sélection d'articles peut être déplacée vers une catégorie, exportée en BibTeX, envoyée vers Zotero ou supprimée.

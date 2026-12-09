@@ -235,7 +235,7 @@ function searchBox() {
 function shelvesFor(categoryId) {
   if (categoryId === "unsorted") {
     const docs = docsIn("unsorted");
-    return [shelf({ id: "unsorted", name: "À classer", docs, open: true, actions: docs.length ? classifyButton(docs.length) : null })];
+    return [shelf({ id: "unsorted", name: "À classer", docs, open: true, actions: docs.length && catalog.categories.length ? classifyButton(docs.length) : null })];
   }
   if (categoryId) {
     const category = categoryById(categoryId);
@@ -243,7 +243,7 @@ function shelvesFor(categoryId) {
   }
   const unsorted = docsIn("unsorted");
   const shelves = catalog.categories.map((c) => shelf({ id: c.id, name: c.name, docs: docsIn(c.id) }));
-  shelves.push(shelf({ id: "unsorted", name: "À classer", docs: unsorted, actions: unsorted.length ? classifyButton(unsorted.length) : null }));
+  shelves.push(shelf({ id: "unsorted", name: "À classer", docs: unsorted, actions: unsorted.length && catalog.categories.length ? classifyButton(unsorted.length) : null }));
   const filled = shelves.filter(Boolean);
   if (!filled.length && query) {
     return [el("div", { class: "register shelf-empty" }, el("p", {}, "Aucun article ne correspond à ta recherche."))];
@@ -263,7 +263,9 @@ function header(categoryId) {
     ? categoryId === "unsorted"
       ? "Les articles qui n'ont pas encore trouvé leur étagère."
       : "Une étagère de ta bibliothèque."
-    : "Rangés par catégorie. Glisse un ou plusieurs PDF n'importe où dans la fenêtre pour les ajouter.";
+    : catalog.categories.length
+      ? "Rangés par catégorie. Glisse un ou plusieurs PDF n'importe où dans la fenêtre pour les ajouter."
+      : "Crée tes catégories avec le « + » du menu de gauche : Hermione y rangera ensuite tes articles. Glisse un ou plusieurs PDF n'importe où dans la fenêtre pour les ajouter.";
   return el(
     "header",
     { class: "library-head" },

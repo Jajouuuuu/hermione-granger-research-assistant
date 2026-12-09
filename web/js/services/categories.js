@@ -5,25 +5,13 @@ import { getPaper, getShared, listPapers, updatePaper, updateShared } from "./st
 import { slugify } from "./util.js";
 
 const KEY = "categories";
-const DEFAULTS = [
-  "Segmentation",
-  "Reconstruction virtuelle",
-  "Symétrisation",
-  "Paléoanthropologie",
-  "Paléoanthropologie virtuelle",
-  "Morphométrie géométrique",
-  "Recalage et nuages de points",
-  "Complétion de formes",
-  "Rétrodéformation",
-  "Intelligence artificielle",
-];
 const OTHER = "Autre";
 let running = 0;
 const waiting = [];
 
 export class CategoryError extends Error {}
 
-const seed = (current) => current ?? DEFAULTS.map((name) => ({ id: slugify(name), name }));
+const seed = (current) => current ?? [];
 
 export async function allCategories() {
   const stored = await getShared(KEY);
@@ -82,6 +70,7 @@ export async function classify(paperId, force = false) {
     if (!(error instanceof LLMError)) throw error;
   }
   const categories = await allCategories();
+  if (!categories.length) return paper;
   const info = paper.metadata || {};
   const layout = await getLayout(paperId);
   const excerpt = layout.paragraphs
