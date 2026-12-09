@@ -1,4 +1,4 @@
-import { json } from "../ai/llm.js";
+import { json, LLMError } from "../ai/llm.js";
 import * as prompts from "../ai/prompts.js";
 import { LANGUAGES } from "../settings-store.js";
 import { getLayout } from "./papers.js";
@@ -38,8 +38,17 @@ async function translateBatch(title, batch, lang) {
     fast: true,
     temperature: 0.2,
   });
-  const wanted = new Set(batch.map((p) => p.id));
-  return Object.fromEntries(result.items.filter((i) => wanted.has(i.id) && i.text.trim()).map((i) => [i.id, i.text.trim()]));
+  const norm = (id) => String(id).replace(/[\[\]\s"'«»]/g, "").toLowerCase();
+  const ids = new Map(batch.map((p) => [norm(p.id), p.id]));
+  const items = result.items.filter((i) => i.text && i.text.trim());
+  const out = {};
+  for (const item of items) {
+    const id = ids.get(norm(item.id));
+    if (id) out[id] = item.text.trim();
+  }
+  if (!Object.keys(out).length && items.length === batch.length) batch.forEach((p, i) => (out[p.id] = items[i].text.trim()));
+  if (!Object.keys(out).length) throw new LLMError("Le modèle de secours n'a pas renvoyé de traduction exploitable. Réessaie dans un instant.");
+  return out;
 }
 
 export async function translate(paperId, ids, lang) {

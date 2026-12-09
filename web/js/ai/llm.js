@@ -32,6 +32,9 @@ export async function refreshSharedProviders() {
     if (response.ok) {
       const data = await response.json();
       if (Array.isArray(data.providers)) sharedNames = new Set(data.providers);
+      console.info(`[Hermione IA] modèles partagés installés sur le serveur : ${[...sharedNames].join(", ") || "aucun"}`);
+    } else {
+      console.warn(`[Hermione IA] la fonction gemini ne liste pas ses modèles (${response.status}) : redéploie-la avec la dernière version pour activer les secours partagés.`);
     }
   } catch {}
   return [...sharedNames];
