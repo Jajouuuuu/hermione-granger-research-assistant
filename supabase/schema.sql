@@ -72,3 +72,4 @@ $$;
 
 revoke all on function public.count_ai_request() from public, anon;
 grant execute on function public.count_ai_request() to authenticated;
+

@@ -73,12 +73,18 @@ function candidates(errors) {
 }
 
 function failed(provider, error, errors) {
-  console.warn(`${provider.label} indisponible : ${error.message}`);
+  console.warn(`[Hermione IA] ${provider.label} indisponible : ${error.message}`);
   errors.push(`${provider.label} : ${error.message}`);
   if (error.retryAfter) pausedUntil.set(provider.name, Date.now() + error.retryAfter * 1000);
 }
 
-function used(provider) {
+function modelOf(provider, fast) {
+  if (provider.modelFor) return provider.modelFor(fast);
+  return fast ? provider.fastModel : provider.model;
+}
+
+function used(provider, fast = false) {
+  console.info(`[Hermione IA] réponse de ${provider.label} (${modelOf(provider, fast)})`);
   emit("provider-used", provider.label);
 }
 
@@ -94,7 +100,7 @@ export async function json(prompt, schema, { doc = null, system = null, fast = f
     try {
       const raw = await provider.json({ prompt, schema, doc, system, fast, temperature });
       const result = typeof raw === "string" ? parseJson(raw, schema) : raw;
-      used(provider);
+      used(provider, fast);
       return result;
     } catch (error) {
       if (error instanceof ProviderUnavailable) {
