@@ -261,7 +261,7 @@ function header(categoryId) {
     ? categoryId === "unsorted"
       ? "Les articles qui n'ont pas encore trouvé leur étagère."
       : "Une étagère de ta bibliothèque."
-    : "Rangés par catégorie. Glisse un PDF n'importe où dans la fenêtre pour l'ajouter.";
+    : "Rangés par catégorie. Glisse un ou plusieurs PDF n'importe où dans la fenêtre pour les ajouter.";
   return el(
     "header",
     { class: "library-head" },

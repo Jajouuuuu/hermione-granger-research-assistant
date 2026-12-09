@@ -1,5 +1,5 @@
 <p align="left">
-  <img src="static/logo.svg" width="128" alt="Logo de Hermione : un livre ouvert et une baguette magique">
+  <img src="web/logo.svg" width="128" alt="Logo de Hermione : un livre ouvert et une baguette magique">
 </p>
 
 <h1 align="left">Hermione</h1>
@@ -10,190 +10,190 @@
 
 > « C'est pas Leviosaaa, c'est Leviosa. »
 
-Hermione est une application qui tourne en local sur ton ordinateur. Tu lui donnes un PDF scientifique et elle t'accompagne pendant la lecture. Elle traduit les paragraphes en français, explique le vocabulaire, retrouve les sources citées et répond à tes questions sur l'article. À la fin, elle vérifie que tu as compris avec un petit test. Si tu le réussis, elle range une fiche de lecture dans ta bibliothèque Anytype.
+Hermione est une application web de lecture d'articles scientifiques. Tu lui donnes un PDF et elle t'accompagne pendant la lecture. Elle traduit les paragraphes, explique le vocabulaire, retrouve les sources citées et répond à tes questions sur l'article. Tu peux annoter le PDF et prendre des notes à côté, ranger tes articles par catégorie, exporter ta bibliographie en BibTeX et la synchroniser avec Zotero. À la fin, elle vérifie que tu as compris avec un petit test. Si tu le réussis, elle range une fiche de lecture dans ta bibliothèque Anytype.
 
-Le modèle de langage principal est Google Gemini, via l'offre gratuite de Google AI Studio. Quand Gemini est saturé ou que ton quota du jour est épuisé, des modèles gratuits de secours prennent le relais automatiquement (Cohere, puis OpenRouter).
+Chaque personne a son compte : sa bibliothèque, ses catégories, ses notes et ses annotations lui appartiennent et la suivent sur tous ses appareils.
+
+Le modèle de langage principal est Google Gemini, via l'offre gratuite de Google AI Studio. Une seule clé, celle de la personne qui installe Hermione, est gardée sur le serveur et partagée par tous les comptes : les utilisateurs n'ont aucune clé à créer. Chacun peut quand même ajouter sa propre clé, et des modèles gratuits de secours peuvent prendre le relais (OpenRouter, Cohere).
 
 ## Fonctionnalités
 
-### Bibliothèque rangée par catégorie
+### Bibliothèque et catalogue
 
-- Les articles sont classés par thème : segmentation, reconstruction virtuelle, symétrisation, paléoanthropologie, paléoanthropologie virtuelle, morphométrie géométrique, etc.
-- À l'import, Hermione range l'article toute seule dans la catégorie qui lui correspond le mieux. Ceux qu'elle n'arrive pas à placer vont dans « À classer », avec un bouton pour relancer le classement.
-- Pour changer un article de catégorie, glisse-le sur une catégorie du menu de gauche, ou choisis-la dans la liste qui apparaît au survol.
-- Le bouton « + » du menu crée une catégorie. Depuis la page d'une catégorie, tu peux la renommer ou la supprimer (ses articles retournent dans « À classer »).
-- Une barre de recherche filtre par titre, auteur ou revue.
+- Les articles sont rangés par catégorie : segmentation, reconstruction virtuelle, symétrisation, paléoanthropologie, paléoanthropologie virtuelle, morphométrie géométrique, etc. Chaque personne peut créer, renommer et supprimer ses propres catégories.
+- À l'import, Hermione range l'article toute seule dans la catégorie qui lui correspond le mieux. Pour le changer de catégorie, glisse-le sur une catégorie du menu de gauche ou choisis-la dans sa fiche.
+- Tu peux importer plusieurs PDF d'un coup, depuis le bouton « Importer des PDF » ou en les glissant dans la fenêtre.
+- Le catalogue présente toute la bibliothèque sous forme de tableau ou de fiches. Il se trie par titre, année, revue, catégorie, état de lecture ou date d'ajout. Il se filtre par catégorie, état de lecture (à lire, en cours, lu), type de document, période, présence de notes, test validé, PDF manquant ou présence dans Zotero.
+- Depuis le catalogue, une sélection d'articles peut être déplacée vers une catégorie, exportée en BibTeX, envoyée vers Zotero ou supprimée.
 
 ### Lecture et traduction
 
-- Le menu de gauche donne accès aux outils de lecture : Traduction, Assistant, Vocabulaire, Sources et Test. Recliquer sur l'outil ouvert referme le panneau pour lire le PDF en grand.
-- Le menu se replie en une barre d'icônes (replié par défaut pendant la lecture) ; le fil d'Ariane en haut ramène à la catégorie ou à la bibliothèque.
-- Clique sur un paragraphe pour le traduire, ou traduis toute la page en cours d'un seul clic.
-- Chaque traduction prend la couleur de son paragraphe dans le PDF. Survoler l'un met l'autre en évidence, et cliquer sur une traduction ramène au passage d'origine.
-- L'option « Traduire en lisant » traduit automatiquement les pages au fil du défilement.
-- Les traductions sont gardées en mémoire : un paragraphe n'est jamais traduit deux fois.
+- Le menu de gauche donne accès aux outils de lecture : Traduction, Assistant, Vocabulaire, Notes, Sources, Matériel supplémentaire, Métadonnées et Test. Recliquer sur l'outil ouvert referme le panneau pour lire le PDF en grand.
+- Clique sur un paragraphe pour le traduire, ou traduis toute la page en cours d'un seul clic. L'option « Traduire en lisant » traduit les pages au fil du défilement.
+- Les traductions sont possibles en français, anglais, néerlandais, allemand et portugais. On change de langue depuis le panneau Traduction ; chaque langue est gardée en mémoire séparément.
+- Chaque traduction prend la couleur de son paragraphe dans le PDF. Survoler l'un met l'autre en évidence.
+
+### Notes et annotations
+
+- Le surligneur colore un passage du PDF ; on peut y accrocher une note. La zone de texte place une note n'importe où sur la page. Le stylo permet d'écrire ou de dessiner à main levée, à la souris, au stylet ou sur tablette. La gomme efface.
+- Raccourcis : V (lecture), H (surligneur), T (texte), D (stylo), E (gomme), Échap pour revenir en lecture.
+- Une sélection de texte propose aussi « Surligner », « Surligner et annoter » et « Citer dans mes notes ».
+- Le panneau Notes contient un bloc-notes en Markdown, enregistré automatiquement, et la liste de toutes les annotations de l'article, avec un lien vers chacune. Les notes s'exportent en fichier `.md`.
 
 ### Vocabulaire
 
 - Double-clique sur un mot, ou sélectionne une expression, dans le PDF ou dans la traduction, puis choisis « Ajouter au vocabulaire ».
-- Le terme est surligné aux deux endroits : en version originale dans le PDF et dans sa traduction française. Toutes ses occurrences dans l'article sont marquées.
-- La couleur du surlignage dépend du domaine : bleu pour l'informatique, orange pour la paléontologie, violet pour les termes généraux.
-- L'onglet Vocabulaire réunit, pour chaque terme, sa définition, son sens précis dans l'article et quelques notions liées. Tu restes sur ta lecture pendant que la définition se prépare ; un compteur sur l'onglet t'indique les nouveaux mots.
+- Le terme est surligné dans le PDF et dans sa traduction. Le panneau Vocabulaire donne sa définition, son sens précis dans l'article et quelques notions liées, dans ta langue de travail.
 
 ### Assistant
 
 - Un chat pour poser tes questions sur l'article. Les réponses renvoient aux pages concernées, et ces renvois sont cliquables.
 - « Expliquer » sur un paragraphe, ou « Demander à l'assistant » sur une sélection, lui envoie directement le passage concerné.
+- Si l'article a du matériel supplémentaire lisible (PDF, CSV, texte), l'assistant le lit avec l'article.
 
-### Sources
+### Sources et matériel supplémentaire
 
 - Hermione lit la bibliographie et retrouve, pour chaque référence, la page de l'éditeur (DOI), une version en accès libre quand elle existe, et un lien Google Scholar.
-- Les références citées dans un paragraphe apparaissent sous sa traduction et mènent à la source correspondante.
+- Le panneau Supp. mat. accueille les fichiers supplémentaires de l'article (PDF, tableurs, CSV, images, vidéos, archives) et des liens (dépôts de données, pages de l'éditeur). Hermione repère aussi dans l'article les liens placés près des mentions de matériel supplémentaire.
+
+### Métadonnées, BibTeX et Zotero
+
+- La notice de chaque article (titre, auteurs, année, type, revue, volume, numéro, pages, éditeur, DOI, URL, mots-clés, clé de citation, résumé) est remplie automatiquement à l'import, puis complétée par Crossref quand le DOI est connu. Elle reste modifiable.
+- Chaque article a sa notice BibTeX, à copier ou télécharger. Le catalogue exporte toute la bibliographie, une sélection ou le résultat d'un filtre en un seul fichier `.bib`.
+- Zotero fonctionne dans les deux sens. Tu peux importer des références et leurs PDF depuis ta bibliothèque Zotero (toute la bibliothèque ou une collection). Tu peux aussi envoyer un article vers Zotero avec son PDF, et tes notes et annotations sous forme de note Zotero. Les articles envoyés gardent un lien vers leur fiche Zotero, sur le web et dans l'application.
 
 ### Test de compréhension et fiche Anytype
 
-- Quand tu as fini de lire, lance un test de 10 questions à choix multiples sur le fond de l'article : question de recherche, méthode, résultats, limites.
+- Quand tu as fini de lire, lance un test à choix multiples sur le fond de l'article : question de recherche, méthode, résultats, limites.
 - La correction est faite par le code, pas par le modèle. Chaque erreur est expliquée, avec un lien vers la page à relire.
-- À partir de 8 bonnes réponses, une fiche de lecture est créée automatiquement dans Anytype. Elle contient le résumé, la question de recherche, les méthodes, les résultats, les limites, l'intérêt pour ta thèse, les notions clés et ton vocabulaire. Le tag `info` ou `paléo` est choisi d'après le contenu de l'article.
+- Avec assez de bonnes réponses, l'article passe en « Lu ». La fiche de lecture est alors créée dans Anytype, avec le tag `info` ou `paléo`. La fiche peut aussi être téléchargée en Markdown.
 
 ### Le reste
 
-- Chaque article affiche son statut (test validé, fiche dans Anytype), et les derniers articles ouverts restent accessibles dans « Récents ».
 - Trois thèmes : Gryffondor (rouge et ocre, par défaut), Jour et Nuit. En mode Nuit, une option assombrit aussi les pages du PDF.
-- Le nom « Hermione » du menu utilise la police Harry P si tu places son fichier dans `static/vendor/fonts/harry-p.ttf` (non versionné) ; sinon, il s'affiche en Oooh Baby.
-- Si tu places une image `static/hermione.jpg` (portrait carré), elle apparaît sur la page d'accueil et à côté des réponses de l'assistante. Ce fichier n'est pas versionné.
-- Toutes les données (PDF, traductions, conversations, vocabulaire) restent dans le dossier `data/` sur ta machine.
+- Les réglages de chaque personne (langue de travail, sujet de thèse, nombre de questions du test, Zotero, Anytype) sont enregistrés avec son compte.
+- Une sauvegarde complète de la bibliothèque (PDF, notes, annotations, traductions, vocabulaire) se télécharge depuis les Réglages et se réimporte sur un autre compte.
 
-## Installation
+## Utiliser Hermione
 
-### Prérequis
+1. Ouvre l'adresse de l'application et crée ton compte avec ton adresse e-mail. Confirme-le grâce au lien reçu par e-mail.
+2. Importe tes PDF. Le reste se trouve dans le menu de gauche. L'IA fonctionne tout de suite avec la clé partagée.
 
-- Python 3.10 ou plus récent.
-- Une clé API Gemini gratuite, à créer sur [Google AI Studio](https://aistudio.google.com/apikey).
-- L'application de bureau [Anytype](https://anytype.io), seulement si tu veux les fiches de lecture automatiques.
+Chaque compte a droit à un nombre limité de requêtes d'IA par jour sur la clé partagée (400 par défaut). Pour ne pas en dépendre, ajoute ta propre clé Gemini dans **Réglages** : elle est gratuite et se crée sur [Google AI Studio](https://aistudio.google.com/apikey). Elle reste dans ton navigateur et passe avant la clé partagée.
 
-### Mise en place
+Sans compte, « Continuer sans compte » ouvre Hermione en mode local : tout reste dans le navigateur de cet appareil, et il faut alors sa propre clé Gemini.
 
-Clone le dépôt puis crée un environnement Python.
+## Mettre Hermione en ligne
 
-```bash
-git clone git@github.com:Jajouuuuu/hermione-granger-research-assistant.git
-cd hermione-granger-research-assistant
-python -m venv .venv
-```
+Hermione est un site statique : il est hébergé gratuitement par GitHub Pages, et les comptes et les données sont gérés par Supabase (offre gratuite).
 
-Active l'environnement.
+### 1. Créer la base Supabase
 
-```bash
-# Windows (PowerShell)
-.venv\Scripts\Activate.ps1
+1. Crée un projet sur [supabase.com](https://supabase.com).
+2. Dans **SQL Editor**, colle le contenu de [`supabase/schema.sql`](supabase/schema.sql) et exécute-le. Le script crée la table des données et l'espace de stockage des PDF. Il ajoute aussi les règles qui empêchent chaque personne de voir les données des autres.
+3. Dans **Authentication › URL Configuration**, renseigne l'adresse du site comme « Site URL » et ajoute-la aux « Redirect URLs ». Par exemple : `https://jajouuuuu.github.io/hermione-granger-research-assistant/`.
+4. Dans **Project Settings › API**, note l'URL du projet et la clé publique `anon`. Cette clé peut être publiée sans risque : ce sont les règles de la base qui protègent les données.
 
-# macOS / Linux
-source .venv/bin/activate
-```
+### 2. Installer la clé Gemini partagée
 
-Installe les dépendances et crée ton fichier de configuration.
+La clé reste sur le serveur Supabase : elle n'apparaît jamais dans le site, et seules les personnes connectées à Hermione peuvent s'en servir.
 
-```bash
-pip install -r requirements.txt
-cp .env.example .env        # sous Windows : copy .env.example .env
-```
+1. Crée une clé sur [Google AI Studio](https://aistudio.google.com/apikey).
+2. Dans Supabase, ouvre **Edge Functions › Secrets** et ajoute le secret `GEMINI_API_KEY` avec ta clé. Tu peux aussi ajouter `DAILY_LIMIT`, le nombre de requêtes d'IA autorisées par compte et par jour (400 par défaut, 0 pour ne pas limiter).
+3. Dans **Edge Functions**, choisis « Deploy a new function » puis « Via Editor ». Nomme la fonction `gemini`, colle le contenu de [`supabase/functions/gemini/index.ts`](supabase/functions/gemini/index.ts) et déploie-la. Laisse l'option « Verify JWT » activée.
 
-Ouvre `.env` et colle ta clé dans `GEMINI_API_KEY=`.
-
-### Lancement
+Avec la ligne de commande Supabase, l'équivalent est :
 
 ```bash
-python -m uvicorn app.main:app --host 127.0.0.1 --port 8765
+npx supabase login
+npx supabase secrets set GEMINI_API_KEY=ta-cle --project-ref ton-projet
+npx supabase functions deploy gemini --project-ref ton-projet
 ```
 
-Ouvre ensuite [http://127.0.0.1:8765](http://127.0.0.1:8765) dans ton navigateur. Le point de couleur en haut à droite indique si Gemini et Anytype sont bien connectés.
+Toutes les requêtes passent par cette clé : son quota gratuit est partagé entre tous les comptes. Si vous êtes nombreux, Gemini répondra plus souvent « saturé » ; la limite par compte évite qu'une seule personne épuise le quota de tout le monde.
 
-### Modèles de secours (facultatif)
+### 3. Publier sur GitHub Pages
 
-Les offres gratuites ont des limites. Pour que Hermione continue de répondre quand Gemini est saturé, ajoute une ou plusieurs clés de secours dans `.env`. Elles sont essayées dans l'ordre de `FALLBACK_ORDER`.
+1. Dans le dépôt GitHub, va dans **Settings › Pages** et choisis « GitHub Actions » comme source.
+2. Dans **Settings › Secrets and variables › Actions › Variables**, crée deux variables : `SUPABASE_URL` et `SUPABASE_ANON_KEY`.
+3. Pousse sur la branche `main`. Le workflow `.github/workflows/pages.yml` publie le dossier `web/` en quelques minutes.
 
-| Service | Clé gratuite | Remarques |
-| --- | --- | --- |
-| Cohere | [dashboard.cohere.com](https://dashboard.cohere.com/api-keys) | Clé « Trial » gratuite, sans carte bancaire : 1 000 requêtes par mois, 20 par minute, usage non commercial uniquement. Le modèle Command A+ lit un article entier et répond bien en français. |
-| OpenRouter | [openrouter.ai](https://openrouter.ai/settings/keys) | Modèles gratuits (suffixe `:free`) : 20 requêtes par minute et 50 par jour et par modèle. Par défaut, Gemma 4 de Google, à l'aise en français. La liste des modèles gratuits change souvent : vérifie `OPENROUTER_MODEL` sur [openrouter.ai/models](https://openrouter.ai/models?max_price=0), ou mets `openrouter/free` pour laisser OpenRouter choisir un modèle gratuit disponible. Certains fournisseurs gratuits peuvent conserver les requêtes pour entraîner leurs modèles. |
+Sans ces deux variables, le site fonctionne quand même, en mode local uniquement.
 
-Contrairement à Gemini, ces modèles ne lisent pas le PDF lui-même mais son texte extrait, découpé par pages : les figures ne sont donc pas prises en compte. Quand un secours répond, un message l'indique, et la réponse du chat porte la mention « via Cohere » (par exemple).
+### Limites de l'offre gratuite de Supabase
 
-### Connecter Anytype
+500 Mo de base de données et 1 Go de fichiers pour l'ensemble des utilisateurs. Un projet gratuit inactif pendant une semaine est mis en pause ; il se relance depuis le tableau de bord Supabase.
 
-Ouvre l'application Anytype, puis lance l'assistant de configuration.
+## Lancer Hermione sur son ordinateur
+
+Le dossier `web/` se sert avec n'importe quel serveur de fichiers statiques. Avec Python :
 
 ```bash
-python -m tools.setup_anytype
+python -m http.server 8000 --directory web
 ```
 
-Le script te demande le code à 4 chiffres affiché dans Anytype, puis te fait choisir :
+Ouvre ensuite http://localhost:8000. Pour utiliser les comptes en local, renseigne `web/config.js` avec l'URL et la clé `anon` de Supabase, et ajoute `http://localhost:8000` aux Redirect URLs de Supabase.
 
-1. l'espace où se trouve ta bibliothèque ;
-2. le type d'objet à créer pour chaque article ;
-3. la collection dans laquelle ranger les fiches ;
-4. la propriété qui porte les tags `info` et `paléo`, ainsi que leurs couleurs ;
-5. éventuellement, les propriétés où écrire les auteurs, l'année, la revue et le DOI.
+## Récupérer la bibliothèque de l'ancienne version
 
-Tout est enregistré dans `.env`. Relance ensuite le serveur.
+L'ancienne version tournait avec Python et gardait tout dans le dossier `data/`. Pour transférer ces articles, avec leurs traductions, leur vocabulaire, leurs conversations, leurs tests et leurs catégories :
 
-## Configuration
-
-Toutes les options se règlent dans `.env`.
-
-| Variable | Rôle |
-| --- | --- |
-| `GEMINI_API_KEY` | Clé Google AI Studio (recommandée). |
-| `GEMINI_MODEL` | Modèle utilisé pour le chat, le test, la fiche et le vocabulaire. |
-| `GEMINI_FAST_MODEL` | Modèle plus léger pour la traduction et l'extraction des références. |
-| `FALLBACK_ORDER` | Ordre d'essai des modèles de secours (`cohere,openrouter` par défaut). |
-| `COHERE_API_KEY`, `OPENROUTER_API_KEY` | Clés des modèles de secours (facultatives). |
-| `*_MODEL`, `*_FAST_MODEL` | Modèle utilisé par chaque secours, et sa version rapide pour la traduction. |
-| `THESIS_TOPIC` | Sujet de ta thèse, en une phrase. Sert à rédiger la section « Intérêt pour ma thèse » de la fiche. |
-| `CONTACT_EMAIL` | Facultatif. Améliore la recherche des sources (Crossref) et des versions en accès libre (Unpaywall). |
-| `OPENALEX_API_KEY` | Facultatif. Clé gratuite OpenAlex, pour des recherches de sources plus fiables. |
-| `QUIZ_QUESTIONS` | Nombre de questions du test (10 par défaut). |
-| `QUIZ_PASS_SCORE` | Score minimum pour valider le test (8 par défaut). |
-| `ANYTYPE_*` | Connexion à Anytype, remplie automatiquement par `tools.setup_anytype`. |
-
-Si Gemini répond qu'un modèle est introuvable, remplace `GEMINI_MODEL` et `GEMINI_FAST_MODEL` par des modèles de la [liste officielle](https://ai.google.dev/gemini-api/docs/models).
-
-## Confidentialité
-
-L'application, la bibliothèque et toutes les données restent sur ton ordinateur. Seuls les contenus nécessaires à chaque fonction sont envoyés à l'API Gemini, ou au modèle de secours qui prend le relais : le PDF ou son texte, les paragraphes à traduire et tes questions. Sur les offres gratuites, Google et certains fournisseurs d'OpenRouter peuvent utiliser ces contenus pour améliorer leurs modèles : évite d'y charger des documents confidentiels.
-
-## Structure du projet
-
+```bash
+python tools/export_for_web.py --data data --output hermione-sauvegarde.json
 ```
-app/
-  main.py            application FastAPI et routes de statut
-  config.py          lecture de la configuration (.env)
-  llm/               Gemini et modèles de secours (Cohere, OpenRouter)
-  pdf_parser.py      découpage du PDF en paragraphes, repérage des termes
-  prompts.py         consignes envoyées au modèle
-  storage.py         stockage local des documents et des catégories
-  routes/            API : documents, catégories, lecture, test
-  services/          catégories, traduction, chat, sources, vocabulaire, test, fiche, Anytype
-static/
-  index.html         interface
-  css/ js/           styles et logique de l'interface
-  vendor/            PDF.js, marked, DOMPurify, polices
-tools/
-  setup_anytype.py   configuration interactive d'Anytype
-```
+
+Puis, dans la nouvelle version : **Réglages › Données › Importer une sauvegarde**.
+
+## Clés et confidentialité
+
+- La clé Gemini partagée est un secret du serveur Supabase : le site ne la voit jamais.
+- Les clés personnelles (Gemini, OpenRouter, Cohere, Zotero, Anytype) restent dans le navigateur de l'appareil où elles ont été saisies. Elles ne sont jamais envoyées à Supabase.
+- Les PDF, notes, annotations et réglages sont stockés dans Supabase. Chaque compte n'a accès qu'à ses propres données.
+- Le texte et le PDF des articles sont envoyés au modèle d'IA choisi (Gemini, ou un modèle de secours) pour la traduction, l'assistant, le vocabulaire et le test.
+- Anytype est contacté directement sur l'ordinateur de la personne (`http://127.0.0.1:31009`). Si le navigateur bloque cet accès, la fiche se télécharge en Markdown et s'importe à la main dans Anytype.
 
 ## Dépannage
 
-- **« Aucun modèle n'a pu répondre »** : Gemini et tous les secours configurés sont saturés. Le message détaille la raison pour chacun. Attends une minute, ou ajoute une clé de secours supplémentaire.
-- **« Anytype ne répond pas »** : l'application de bureau Anytype doit être ouverte pendant l'envoi de la fiche. Le bouton « Réessayer l'envoi vers Anytype » permet de relancer sans refaire le test.
-- **Un PDF scanné ne se traduit pas** : Hermione a besoin d'une couche de texte dans le PDF. Passe d'abord le document dans un outil d'OCR.
-- **L'ancienne interface s'affiche après une mise à jour** : recharge la page avec Ctrl+F5.
+| Problème | Solution |
+| --- | --- |
+| « Aucune IA disponible » | En mode local, ajoute une clé Gemini dans Réglages › Intelligence artificielle. |
+| « La clé partagée n'est pas encore installée » | Ajoute le secret `GEMINI_API_KEY` et déploie la fonction `gemini` dans Supabase. |
+| « Limite de requêtes par jour atteinte » | La limite par compte de la clé partagée est atteinte : réessaie le lendemain, ou ajoute ta propre clé Gemini. |
+| « Aucun modèle n'a pu répondre » | Quota gratuit atteint ou service saturé : attends une minute, ou ajoute une clé OpenRouter de secours. |
+| Le lien de confirmation renvoie vers une mauvaise adresse | Vérifie « Site URL » et « Redirect URLs » dans Supabase › Authentication. |
+| Le PDF Zotero ne s'importe pas | Le navigateur a été bloqué en téléchargeant le fichier : la référence est importée sans PDF, ouvre-la et choisis « Joindre le PDF ». |
+| Anytype ne répond pas | Ouvre l'application Anytype, puis reconnecte-la dans les Réglages, ou utilise « Télécharger la fiche de lecture ». |
+| Plus rien ne se charge après une pause | Le projet Supabase gratuit a été mis en pause : relance-le depuis supabase.com. |
+
+## Structure
+
+```
+web/
+  index.html          page de l'application
+  config.js           URL et clé publique Supabase
+  css/app.css         thèmes et mise en page
+  js/
+    boot.js, auth.js  démarrage et connexion
+    data/             stockage : Supabase ou navigateur (mode local)
+    ai/               modèles d'IA, consignes et schémas de réponse
+    pdf/              lecture des PDF, découpage en paragraphes
+    services/         traduction, chat, sources, vocabulaire, test, fiches,
+                      catégories, notes, matériel supplémentaire, BibTeX,
+                      Zotero, Anytype, sauvegardes
+    *.js              écrans et panneaux de l'interface
+  vendor/             PDF.js, marked, DOMPurify, Supabase, polices
+supabase/schema.sql   base de données, règles d'accès et compteur de requêtes
+supabase/functions/   fonction serveur qui garde la clé Gemini partagée
+tools/                outils de migration
+.github/workflows/    publication sur GitHub Pages
+```
+
+Les dossiers `app/`, `static/` et `requirements.txt` contiennent l'ancienne version locale en Python. Ils ne servent plus qu'à exporter une ancienne bibliothèque.
 
 ## Crédits
 
-Polices [Alegreya](https://github.com/huertatipografica/Alegreya), Alegreya Sans et [Oooh Baby](https://github.com/googlefonts/oooh-baby), sous licence SIL Open Font License, incluses dans `static/vendor/fonts`.
-
-Construit avec [FastAPI](https://fastapi.tiangolo.com), [PyMuPDF](https://pymupdf.readthedocs.io), [PDF.js](https://mozilla.github.io/pdf.js/), [marked](https://marked.js.org) et [DOMPurify](https://github.com/cure53/DOMPurify). Les sources sont retrouvées grâce à [Crossref](https://www.crossref.org), [OpenAlex](https://openalex.org) et [Unpaywall](https://unpaywall.org).
-
-Projet personnel, sans lien avec les ayants droit de Harry Potter.
+- [PDF.js](https://mozilla.github.io/pdf.js/) (Mozilla) pour l'affichage des PDF.
+- [Supabase](https://supabase.com) pour les comptes et la synchronisation.
+- [marked](https://marked.js.org) et [DOMPurify](https://github.com/cure53/DOMPurify) pour le rendu du Markdown.
+- Polices [Alegreya](https://fonts.google.com/specimen/Alegreya), [Alegreya Sans](https://fonts.google.com/specimen/Alegreya+Sans) et [Oooh Baby](https://fonts.google.com/specimen/Oooh+Baby), sous licence SIL Open Font License.
+- Métadonnées : [Crossref](https://www.crossref.org), [OpenAlex](https://openalex.org) et [Unpaywall](https://unpaywall.org).

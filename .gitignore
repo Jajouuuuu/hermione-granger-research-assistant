@@ -8,3 +8,6 @@ data/
 *.bat
 static/hermione.jpg
 static/vendor/fonts/harry-p.ttf
+web/hermione.jpg
+web/vendor/fonts/harry-p.ttf
+hermione-sauvegarde*.json

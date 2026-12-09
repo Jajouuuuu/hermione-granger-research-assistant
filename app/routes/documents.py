@@ -28,10 +28,10 @@ async def upload(file: UploadFile, background: BackgroundTasks):
         meta, created = documents.import_pdf(data, file.filename)
     except Exception as exc:
         raise HTTPException(400, f"Impossible de lire ce PDF : {exc}") from exc
-    if not meta.get("metadata"):
-        background.add_task(documents.ensure_metadata_quietly, meta["id"])
     if created:
         background.add_task(categories.classify_quietly, meta["id"])
+    elif not meta.get("metadata"):
+        background.add_task(documents.ensure_metadata_quietly, meta["id"])
     return {**meta, "created": created}
 
 

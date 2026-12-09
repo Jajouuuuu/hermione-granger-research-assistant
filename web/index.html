@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Hermione</title>
+    <script>
+      (function () {
+        var theme, pdf, rail;
+        try {
+          theme = localStorage.getItem("theme");
+          pdf = localStorage.getItem("pdf-theme");
+          var reading = /^#\/doc\//.test(location.hash);
+          rail = localStorage.getItem(reading ? "sidebar-reader" : "sidebar");
+          rail = rail ? rail === "rail" : reading;
+        } catch (e) {}
+        if (theme !== "dark" && theme !== "light" && theme !== "gryffondor") theme = "gryffondor";
+        document.documentElement.dataset.theme = theme;
+        document.documentElement.dataset.pdf = pdf === "light" ? "light" : "dark";
+        if (rail) document.documentElement.dataset.sidebar = "rail";
+      })();
+    </script>
+    <link rel="icon" type="image/svg+xml" href="logo.svg" />
+    <link rel="stylesheet" href="vendor/fonts/fonts.css" />
+    <link rel="stylesheet" href="css/app.css" />
+  </head>
+  <body>
+    <svg class="sprite" aria-hidden="true">
+      <symbol id="i-library" viewBox="0 0 24 24"><path d="M4 4.5h3.5v15H4zM9.5 4.5H13v15H9.5zM15.2 5.6l3.3-.9 3.3 14.4-3.3.8z" /></symbol>
+      <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15.5V4M7.5 8.5 12 4l4.5 4.5M4.5 15v3.2c0 .9.7 1.6 1.6 1.6h11.8c.9 0 1.6-.7 1.6-1.6V15" /></symbol>
+      <symbol id="i-translate" viewBox="0 0 24 24"><path d="M3.5 5.5h9M8 3.5v2M10.8 5.5c-.6 3.8-3 6.6-6.8 8.2M5.8 8.3c1 2.3 2.9 4.1 5.4 5.2M13 20.5l3.8-9 3.7 9M14.3 17.5h5" /></symbol>
+      <symbol id="i-chat" viewBox="0 0 24 24"><path d="M20 11.6c0 4-3.6 7.1-8 7.1-1.1 0-2.2-.2-3.1-.5L4 19.8l1.4-3.7C4.5 14.8 4 13.3 4 11.6 4 7.6 7.6 4.5 12 4.5s8 3.1 8 7.1Z" /><path d="M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01" /></symbol>
+      <symbol id="i-vocabulary" viewBox="0 0 24 24"><path d="M5 4.5h11.5a2.5 2.5 0 0 1 2.5 2.5v12.5H7.5A2.5 2.5 0 0 1 5 17z" /><path d="M5 17a2.5 2.5 0 0 1 2.5-2.5H19M9 11l2-5 2 5M9.7 9.4h2.6" /></symbol>
+      <symbol id="i-sources" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1" /><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" /></symbol>
+      <symbol id="i-quiz" viewBox="0 0 24 24"><path d="M12 4.5 2.5 9 12 13.5 21.5 9z" /><path d="M6.5 11v4.2c1.4 1.4 3.4 2.3 5.5 2.3s4.1-.9 5.5-2.3V11M21.5 9v5" /></symbol>
+      <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3.5 7.2c0-1 .8-1.7 1.7-1.7h4l2 2.2h7.6c1 0 1.7.8 1.7 1.7v8.3c0 1-.8 1.8-1.7 1.8H5.2c-1 0-1.7-.8-1.7-1.8z" /></symbol>
+      <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M3.5 13.5 6 5.5h12l2.5 8v4.8c0 .9-.7 1.7-1.7 1.7H5.2c-.9 0-1.7-.8-1.7-1.7z" /><path d="M3.5 13.5h5l1.2 2.2h4.6l1.2-2.2h5" /></symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" /><path d="M12 7.5V12l3 2" /></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" /></symbol>
+      <symbol id="i-rail" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2" /><path d="M9 4.5v15M15.5 10l-2 2 2 2" /></symbol>
+      <symbol id="i-panel" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2" /><path d="M14.5 4.5v15" /></symbol>
+      <symbol id="i-fit" viewBox="0 0 24 24"><path d="M4 9V5h4M20 9V5h-4M4 15v4h4M20 15v4h-4" /></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4 4" /></symbol>
+      <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3.5l1.9 5 5 1.9-5 1.9-1.9 5-1.9-5-5-1.9 5-1.9zM18.5 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z" /></symbol>
+      <symbol id="i-catalogue" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16M8 4v16" /></symbol>
+      <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z" /></symbol>
+      <symbol id="i-notes" viewBox="0 0 24 24"><path d="M14.5 3.5H6.7c-.9 0-1.7.8-1.7 1.7v13.6c0 .9.8 1.7 1.7 1.7h10.6c.9 0 1.7-.8 1.7-1.7V8z" /><path d="M14.5 3.5V8H19M8.5 12.5h7M8.5 16h5" /></symbol>
+      <symbol id="i-meta" viewBox="0 0 24 24"><path d="M4 7.5 12 4l8 3.5-8 3.5z" /><path d="M4 12l8 3.5 8-3.5M4 16.5 12 20l8-3.5" /></symbol>
+      <symbol id="i-paperclip" viewBox="0 0 24 24"><path d="m20 11.5-7.8 7.8a5 5 0 0 1-7.1-7.1l8.1-8.1a3.3 3.3 0 0 1 4.7 4.7l-8.1 8.1a1.7 1.7 0 0 1-2.4-2.4l7.4-7.4" /></symbol>
+      <symbol id="i-cursor" viewBox="0 0 24 24"><path d="m5 3.5 13 6.6-5.6 1.6-2.6 5.4z" /></symbol>
+      <symbol id="i-highlighter" viewBox="0 0 24 24"><path d="m9 15.5 7.8-10.3a1.8 1.8 0 0 1 2.6-.3l.9.7a1.8 1.8 0 0 1 .3 2.6L12.8 18.5z" /><path d="m9 15.5-1.6 4.5 5.4-1.5M3.5 20.5h4" /></symbol>
+      <symbol id="i-textbox" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="1.5" /><path d="M8 9h8M12 9v7" /></symbol>
+      <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20c2.5-.4 4.2-1.7 5.4-3.5l9.2-9.2a2 2 0 0 0-2.9-2.9l-9.2 9.2C4.7 14.8 4.4 17.4 4 20Z" /><path d="m14.5 6.2 3.3 3.3" /></symbol>
+      <symbol id="i-eraser" viewBox="0 0 24 24"><path d="m7.5 19.5-3.8-3.8a1.7 1.7 0 0 1 0-2.4l9.6-9.6a1.7 1.7 0 0 1 2.4 0l4.6 4.6a1.7 1.7 0 0 1 0 2.4L12.3 19.5zM9.3 9.6l6.1 6.1M7.5 19.5h13" /></symbol>
+      <symbol id="i-logout" viewBox="0 0 24 24"><path d="M14.5 4.5h3.3c.9 0 1.7.8 1.7 1.7v11.6c0 .9-.8 1.7-1.7 1.7h-3.3M10 16l-4-4 4-4M6 12h9" /></symbol>
+      <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6" /></symbol>
+    </svg>
+
+    <aside id="sidebar" class="sidebar" aria-label="Navigation">
+      <div class="side-head">
+        <a href="#/" class="brand" title="Bibliothèque">
+          <svg class="brand-logo" viewBox="0 0 32 32" aria-hidden="true">
+            <path class="logo-cover" d="M2.5 11.2c4.6-1.4 9.1-.9 13.5 1.6 4.4-2.5 8.9-3 13.5-1.6v15.3c-4.6-1.3-9.1-.8-13.5 1.7-4.4-2.5-8.9-3-13.5-1.7z" fill="#8E1C1C"/>
+            <path d="M4.2 11.9c3.9-1 7.8-.5 11.1 1.6v13c-3.3-1.9-7.2-2.4-11.1-1.5z" fill="#F4EFE3"/>
+            <path d="M27.8 11.9c-3.9-1-7.8-.5-11.1 1.6v13c3.3-1.9 7.2-2.4 11.1-1.5z" fill="#E9E2D0"/>
+            <path d="M6.5 15.2c2.4-.5 4.7-.2 6.6.8M6.5 18.2c2.4-.5 4.7-.2 6.6.8M18.9 16c1.9-1 4.2-1.3 6.6-.8M18.9 19c1.9-1 4.2-1.3 6.6-.8" stroke="#B9AE94" stroke-width=".9" stroke-linecap="round" fill="none"/>
+            <path d="M9.5 21.5 23.6 5.2" stroke="#6B4423" stroke-width="2.3" stroke-linecap="round"/>
+            <path d="M21.9 7.2 23.6 5.2" stroke="#F4EFE3" stroke-width="2.3" stroke-linecap="round"/>
+            <path d="M27 1.2l.75 1.75 1.75.75-1.75.75L27 6.2l-.75-1.75-1.75-.75 1.75-.75z" fill="#F2B84B"/>
+            <circle cx="29.3" cy="7.6" r=".9" fill="#F2B84B"/>
+          </svg>
+          <span class="brand-name">Hermione</span>
+        </a>
+        <button id="btn-rail" class="side-icon" type="button" title="Réduire le menu" aria-label="Réduire le menu">
+          <svg class="icon"><use href="#i-rail" /></svg>
+        </button>
+      </div>
+
+      <button id="btn-upload" class="side-cta" type="button" title="Importer un ou plusieurs PDF">
+        <svg class="icon"><use href="#i-upload" /></svg><span class="label">Importer des PDF</span>
+      </button>
+      <input id="file-input" type="file" accept="application/pdf,.pdf" multiple hidden />
+
+      <nav class="side-scroll">
+        <a href="#/" class="nav-item" data-route="library" title="Bibliothèque">
+          <svg class="icon"><use href="#i-library" /></svg><span class="label">Bibliothèque</span><span id="count-all" class="nav-count"></span>
+        </a>
+
+        <a href="#/catalogue" class="nav-item" data-route="catalogue" title="Catalogue">
+          <svg class="icon"><use href="#i-catalogue" /></svg><span class="label">Catalogue</span>
+        </a>
+
+        <section id="tools" class="side-section tools" hidden>
+          <h3 class="side-title"><span class="label">Outils de lecture</span></h3>
+          <button class="nav-item" type="button" data-tab="translate" title="Traduction" aria-pressed="true">
+            <svg class="icon"><use href="#i-translate" /></svg><span class="label">Traduction</span>
+          </button>
+          <button class="nav-item" type="button" data-tab="chat" title="Assistant">
+            <svg class="icon"><use href="#i-chat" /></svg><span class="label">Assistant</span>
+          </button>
+          <button class="nav-item" type="button" data-tab="vocabulary" title="Vocabulaire">
+            <svg class="icon"><use href="#i-vocabulary" /></svg><span class="label">Vocabulaire</span>
+          </button>
+          <button class="nav-item" type="button" data-tab="notes" title="Notes et annotations">
+            <svg class="icon"><use href="#i-notes" /></svg><span class="label">Notes</span>
+          </button>
+          <button class="nav-item" type="button" data-tab="sources" title="Sources">
+            <svg class="icon"><use href="#i-sources" /></svg><span class="label">Sources</span>
+          </button>
+          <button class="nav-item" type="button" data-tab="supplements" title="Matériel supplémentaire">
+            <svg class="icon"><use href="#i-paperclip" /></svg><span class="label">Supp. mat.</span>
+          </button>
+          <button class="nav-item" type="button" data-tab="metadata" title="Métadonnées, BibTeX et Zotero">
+            <svg class="icon"><use href="#i-meta" /></svg><span class="label">Métadonnées</span>
+          </button>
+          <button class="nav-item" type="button" data-tab="quiz" title="Test de compréhension">
+            <svg class="icon"><use href="#i-quiz" /></svg><span class="label">Test</span>
+          </button>
+        </section>
+
+        <section class="side-section">
+          <h3 class="side-title">
+            <span class="label">Catégories</span>
+            <button id="btn-new-category" class="side-icon is-small" type="button" title="Nouvelle catégorie" aria-label="Nouvelle catégorie">
+              <svg class="icon"><use href="#i-plus" /></svg>
+            </button>
+          </h3>
+          <form id="new-category" class="side-form" hidden>
+            <input class="side-input" name="name" maxlength="80" placeholder="Nom de la catégorie" aria-label="Nom de la catégorie" autocomplete="off" />
+          </form>
+          <div id="category-nav"></div>
+        </section>
+
+        <section id="recents-section" class="side-section" hidden>
+          <h3 class="side-title"><span class="label">Récents</span></h3>
+          <div id="recent-nav"></div>
+        </section>
+      </nav>
+
+      <a href="#/settings" class="nav-item side-settings" data-route="settings" title="Réglages">
+        <svg class="icon"><use href="#i-settings" /></svg><span class="label">Réglages</span>
+      </a>
+
+      <div class="side-foot">
+        <div id="account" class="account"></div>
+        <span id="status" class="status" data-state="warn"><span class="status-dot"></span><span class="status-text label"></span></span>
+        <div class="theme-switch" role="group" aria-label="Thème">
+          <button type="button" data-theme-choice="gryffondor" title="Gryffondor" aria-label="Thème Gryffondor">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8 4.5 5.6v6.1c0 4.6 3.1 8.1 7.5 9.5 4.4-1.4 7.5-4.9 7.5-9.5V5.6z" /><path d="m12 8 1.1 2.3 2.5.3-1.8 1.7.5 2.5-2.3-1.2-2.3 1.2.5-2.5-1.8-1.7 2.5-.3z" /></svg>
+          </button>
+          <button type="button" data-theme-choice="light" title="Jour" aria-label="Thème jour">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" /><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" /></svg>
+          </button>
+          <button type="button" data-theme-choice="dark" title="Nuit" aria-label="Thème nuit">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7Z" /></svg>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <div class="main">
+      <header class="topbar">
+        <nav id="crumbs" class="crumbs" aria-label="Fil d'Ariane"></nav>
+        <div class="reader-controls">
+          <div id="annot-tools" class="annot-tools" role="toolbar" aria-label="Outils d'annotation">
+            <button type="button" class="tool-btn" data-mode="select" aria-pressed="true" title="Lecture (sélection de texte)"><svg class="icon"><use href="#i-cursor" /></svg></button>
+            <button type="button" class="tool-btn" data-mode="highlight" title="Surligner (sélectionne du texte)"><svg class="icon"><use href="#i-highlighter" /></svg></button>
+            <button type="button" class="tool-btn" data-mode="text" title="Zone de texte (clique sur la page)"><svg class="icon"><use href="#i-textbox" /></svg></button>
+            <button type="button" class="tool-btn" data-mode="ink" title="Stylo (dessine sur la page)"><svg class="icon"><use href="#i-pen" /></svg></button>
+            <button type="button" class="tool-btn" data-mode="erase" title="Gomme (clique sur un trait ou une annotation)"><svg class="icon"><use href="#i-eraser" /></svg></button>
+            <span class="tool-sep"></span>
+            <div id="annot-colors" class="annot-colors" role="radiogroup" aria-label="Couleur"></div>
+          </div>
+          <span id="page-value" class="page-value"></span>
+          <div class="zoom" role="group" aria-label="Zoom">
+            <button id="zoom-out" class="icon-btn" type="button" aria-label="Dézoomer">−</button>
+            <span id="zoom-value" class="zoom-value">100 %</span>
+            <button id="zoom-in" class="icon-btn" type="button" aria-label="Zoomer">+</button>
+            <button id="zoom-fit" class="icon-btn" type="button" aria-label="Ajuster à la largeur" title="Ajuster à la largeur"><svg class="icon"><use href="#i-fit" /></svg></button>
+          </div>
+          <button id="pdf-toggle" class="pill-btn" type="button" aria-pressed="true" title="Assombrir les pages du PDF">PDF sombre</button>
+          <button id="panel-toggle" class="icon-btn" type="button" aria-pressed="true" title="Afficher ou masquer le panneau" aria-label="Afficher ou masquer le panneau"><svg class="icon"><use href="#i-panel" /></svg></button>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <section id="library" class="library view"></section>
+        <section id="catalogue" class="catalogue view" hidden></section>
+        <section id="settings" class="settings view" hidden></section>
+
+        <section id="reader" class="reader view" hidden>
+          <div id="viewer" class="viewer"></div>
+          <div id="splitter" class="splitter" role="separator" aria-orientation="vertical" aria-label="Redimensionner le panneau" tabindex="0"></div>
+          <aside id="panel" class="panel">
+            <header class="panel-head">
+              <h2 id="panel-title" class="panel-title">Traduction</h2>
+              <button id="panel-close" class="icon-btn" type="button" aria-label="Fermer le panneau" title="Fermer le panneau"><svg class="icon"><use href="#i-close" /></svg></button>
+            </header>
+            <div id="tab-translate" class="tab-body" role="tabpanel"></div>
+            <div id="tab-chat" class="tab-body tab-chat" role="tabpanel" hidden></div>
+            <div id="tab-vocabulary" class="tab-body" role="tabpanel" hidden></div>
+            <div id="tab-sources" class="tab-body" role="tabpanel" hidden></div>
+            <div id="tab-notes" class="tab-body tab-notes" role="tabpanel" hidden></div>
+            <div id="tab-supplements" class="tab-body" role="tabpanel" hidden></div>
+            <div id="tab-metadata" class="tab-body" role="tabpanel" hidden></div>
+            <div id="tab-quiz" class="tab-body" role="tabpanel" hidden></div>
+          </aside>
+        </section>
+      </main>
+    </div>
+
+    <div id="para-menu" class="para-menu" role="menu" hidden>
+      <button type="button" role="menuitem" data-action="translate">Traduire</button>
+      <button type="button" role="menuitem" data-action="explain">Expliquer</button>
+      <button type="button" role="menuitem" data-action="ask">Poser une question</button>
+    </div>
+
+    <div id="select-menu" class="para-menu" role="menu" hidden>
+      <button type="button" role="menuitem" data-action="highlight">Surligner</button>
+      <button type="button" role="menuitem" data-action="note">Surligner et annoter</button>
+      <button type="button" role="menuitem" data-action="quote">Citer dans mes notes</button>
+      <button type="button" role="menuitem" data-action="vocabulary">Ajouter au vocabulaire</button>
+      <button type="button" role="menuitem" data-action="ask">Demander à l'assistant</button>
+    </div>
+
+    <div id="auth" class="auth" hidden></div>
+    <div id="boot" class="boot"><span class="loading-dot"></span></div>
+
+    <div id="drop-hint" class="drop-hint" hidden><p>Dépose tes PDF pour les ajouter à ta bibliothèque</p></div>
+    <div id="toasts" class="toasts" aria-live="polite"></div>
+
+    <script type="module" src="js/boot.js"></script>
+  </body>
+</html>

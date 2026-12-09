@@ -1,3 +1,4 @@
+import asyncio
 import logging
 import re
 import unicodedata
@@ -25,6 +26,7 @@ DEFAULTS = [
     "Intelligence artificielle",
 ]
 UNCLASSIFIED = "Autre"
+_background = asyncio.Semaphore(2)
 
 
 class CategoryError(Exception):
@@ -137,10 +139,13 @@ async def classify(doc_id: str, force: bool = False) -> dict:
 
 
 async def classify_quietly(doc_id: str) -> None:
-    try:
-        await classify(doc_id)
-    except LLMError as exc:
-        log.warning("Classement automatique impossible pour %s : %s", doc_id, exc)
+    async with _background:
+        try:
+            await classify(doc_id)
+        except LLMError as exc:
+            log.warning("Classement automatique impossible pour %s : %s", doc_id, exc)
+        except Exception:
+            log.exception("Préparation de %s interrompue", doc_id)
 
 
 async def classify_unsorted() -> list[dict]:

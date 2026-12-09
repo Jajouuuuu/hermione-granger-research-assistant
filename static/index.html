@@ -66,10 +66,10 @@
         </button>
       </div>
 
-      <button id="btn-upload" class="side-cta" type="button" title="Importer un PDF">
-        <svg class="icon"><use href="#i-upload" /></svg><span class="label">Importer un PDF</span>
+      <button id="btn-upload" class="side-cta" type="button" title="Importer un ou plusieurs PDF">
+        <svg class="icon"><use href="#i-upload" /></svg><span class="label">Importer des PDF</span>
       </button>
-      <input id="file-input" type="file" accept="application/pdf,.pdf" hidden />
+      <input id="file-input" type="file" accept="application/pdf,.pdf" multiple hidden />
 
       <nav class="side-scroll">
         <a href="#/" class="nav-item" data-route="library" title="Bibliothèque">
@@ -178,7 +178,7 @@
       <button type="button" role="menuitem" data-action="ask">Demander à l'assistant</button>
     </div>
 
-    <div id="drop-hint" class="drop-hint" hidden><p>Dépose le PDF pour l'ajouter à ta bibliothèque</p></div>
+    <div id="drop-hint" class="drop-hint" hidden><p>Dépose tes PDF pour les ajouter à ta bibliothèque</p></div>
     <div id="toasts" class="toasts" aria-live="polite"></div>
 
     <script type="module" src="/js/main.js"></script>

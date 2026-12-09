@@ -7,6 +7,7 @@ import * as sidebar from "./sidebar.js";
 import * as sources from "./sources.js";
 import { emit, on, resetDocument, state } from "./state.js";
 import * as translation from "./translation.js";
+import { uploadFiles } from "./uploads.js";
 import { el, toast } from "./ui.js";
 import * as viewer from "./viewer.js";
 import * as vocabulary from "./vocabulary.js";
@@ -329,22 +330,8 @@ function route() {
 window.addEventListener("hashchange", route);
 $("#btn-upload").addEventListener("click", () => fileInput.click());
 
-async function upload(file) {
-  if (!file) return;
-  if (!file.name.toLowerCase().endsWith(".pdf")) return toast("Seuls les PDF sont acceptés.", "error");
-  toast(`Import de ${file.name}…`);
-  try {
-    const meta = await api.upload(file);
-    if (!meta.created) toast("Cet article est déjà dans ta bibliothèque.");
-    patchDoc(meta);
-    location.hash = `#/doc/${meta.id}`;
-  } catch (error) {
-    toast(error.message, "error");
-  }
-}
-
 fileInput.addEventListener("change", () => {
-  upload(fileInput.files[0]);
+  uploadFiles(fileInput.files);
   fileInput.value = "";
 });
 
@@ -363,7 +350,7 @@ window.addEventListener("drop", (event) => {
   event.preventDefault();
   dragDepth = 0;
   dropHint.hidden = true;
-  upload(event.dataTransfer?.files?.[0]);
+  uploadFiles(event.dataTransfer?.files);
 });
 
 const splitter = $("#splitter");
