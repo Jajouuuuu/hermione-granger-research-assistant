@@ -4,6 +4,7 @@ import { refreshCatalogue, renderCatalogue } from "./browse.js";
 import * as chat from "./chat.js";
 import { catalog, categoryById, loadCatalog, patchDoc, rememberRecent } from "./catalog.js";
 import { renderLibrary } from "./library.js";
+import { refreshSharedProviders } from "./ai/llm.js";
 import { db } from "./data/db.js";
 import "./metadata.js";
 import * as notes from "./notes.js";
@@ -560,6 +561,7 @@ pdfButton.addEventListener("click", () => {
 syncThemeControls();
 setPanel(panelOpen);
 renderAccount();
+await refreshSharedProviders();
 await loadStatus();
 if (db.recovery) {
   location.hash = "#/settings";

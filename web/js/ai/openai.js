@@ -19,6 +19,22 @@ export const FALLBACKS = {
     jsonSchema: false,
     routing: true,
   },
+  mistral: {
+    label: "Mistral",
+    baseUrl: "https://api.mistral.ai/v1",
+    maxChars: 100_000,
+    systemRole: "system",
+    jsonSchema: false,
+    routing: false,
+  },
+  groq: {
+    label: "Groq",
+    baseUrl: "https://api.groq.com/openai/v1",
+    maxChars: 24_000,
+    systemRole: "system",
+    jsonSchema: false,
+    routing: false,
+  },
   cohere: {
     label: "Cohere",
     baseUrl: "https://api.cohere.ai/compatibility/v1",
@@ -50,6 +66,7 @@ export class OpenAICompatProvider {
   constructor(name, settings) {
     const spec = FALLBACKS[name];
     this.name = name;
+    this.key = name;
     this.label = spec.label;
     this.spec = spec;
     this.settings = settings;
@@ -57,15 +74,15 @@ export class OpenAICompatProvider {
   }
 
   get apiKey() {
-    return this.settings[`${this.name}Key`];
+    return this.settings[`${this.key}Key`];
   }
 
   get model() {
-    return this.settings[`${this.name}Model`];
+    return this.settings[`${this.key}Model`];
   }
 
   get fastModel() {
-    return this.settings[`${this.name}FastModel`] || this.model;
+    return this.settings[`${this.key}FastModel`] || this.model;
   }
 
   get available() {
@@ -86,27 +103,41 @@ export class OpenAICompatProvider {
 
   body(model, messages, extra) {
     const body = { model, messages, ...extra };
-    if (this.spec.routing) body.models = [...new Set([model, this.fastModel, "openrouter/free"].filter(Boolean))];
+    if (this.spec.routing) body.models = [...new Set([model, this.fastModel, "openrouter/free"].filter(Boolean))].slice(0, 3);
     return body;
+  }
+
+  send(body) {
+    return fetch(`${this.spec.baseUrl}/chat/completions`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${this.apiKey}`,
+        "Content-Type": "application/json",
+        ...(this.key === "openrouter" ? { "X-Title": "Hermione" } : {}),
+      },
+      body: JSON.stringify(body),
+    });
   }
 
   async request(body) {
     let response;
     try {
-      response = await fetch(`${this.spec.baseUrl}/chat/completions`, {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${this.apiKey}`,
-          "Content-Type": "application/json",
-          ...(this.name === "openrouter" ? { "X-Title": "Hermione" } : {}),
-        },
-        body: JSON.stringify(body),
-      });
+      response = await this.send(body);
     } catch (error) {
       throw networkError(error);
     }
     if (response.ok) return response;
     const text = await response.text().catch(() => "");
+    let code = "";
+    let message = "";
+    try {
+      const data = JSON.parse(text);
+      code = data?.error?.code || "";
+      message = data?.error?.message || "";
+    } catch {}
+    if (code === "daily_limit") throw new ProviderUnavailable(message);
+    if (code === "not_configured") throw new ProviderUnavailable("clé partagée non installée sur le serveur");
+    if (response.status === 413) throw new ProviderUnavailable("article trop long pour la limite gratuite de ce modèle");
     if (response.status === 429) {
       const retry = Number(response.headers.get("retry-after"));
       throw new ProviderUnavailable("limite de requêtes atteinte", Number.isFinite(retry) && retry > 0 ? retry : 60);
@@ -183,5 +214,27 @@ export class OpenAICompatProvider {
       if (error instanceof ProviderUnavailable) throw error;
       throw networkError(error);
     }
+  }
+}
+
+export class SharedOpenAICompatProvider extends OpenAICompatProvider {
+  constructor(name, settings, isAvailable, connection) {
+    super(name, settings);
+    this.name = `shared-${name}`;
+    this.isAvailable = isAvailable;
+    this.connection = connection;
+  }
+
+  get available() {
+    return Boolean(this.model) && this.isAvailable(this.key);
+  }
+
+  async send(body) {
+    const { url, anonKey, token } = await this.connection();
+    return fetch(`${url}/functions/v1/gemini`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}`, apikey: anonKey },
+      body: JSON.stringify({ provider: this.key, model: body.model, stream: Boolean(body.stream), payload: body }),
+    });
   }
 }

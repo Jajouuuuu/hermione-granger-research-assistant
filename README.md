@@ -100,7 +100,7 @@ La clé reste sur le serveur Supabase : elle n'apparaît jamais dans le site, et
 
 1. Crée une clé sur [Google AI Studio](https://aistudio.google.com/apikey).
 2. Dans Supabase, ouvre **Edge Functions › Secrets** et ajoute le secret `GEMINI_API_KEY` avec ta clé. Tu peux aussi ajouter `DAILY_LIMIT`, le nombre de requêtes d'IA autorisées par compte et par jour (400 par défaut, 0 pour ne pas limiter).
-3. Dans **Edge Functions**, choisis « Deploy a new function » puis « Via Editor ». Nomme la fonction `gemini`, colle le contenu de [`supabase/functions/gemini/index.ts`](supabase/functions/gemini/index.ts) et déploie-la. Laisse l'option « Verify JWT » activée.
+3. Dans **Edge Functions**, choisis « Deploy a new function » puis « Via Editor ». Nomme la fonction `gemini`, colle le contenu de [`supabase/functions/gemini/index.ts`](supabase/functions/gemini/index.ts) et déploie-la. Laisse l'option « Verify JWT » activée. Pour une mise à jour, ouvre la fonction existante, remplace son code et redéploie-la.
 
 Avec la ligne de commande Supabase, l'équivalent est :
 
@@ -110,7 +110,17 @@ npx supabase secrets set GEMINI_API_KEY=ta-cle --project-ref ton-projet
 npx supabase functions deploy gemini --project-ref ton-projet
 ```
 
-Toutes les requêtes passent par cette clé : son quota gratuit est partagé entre tous les comptes. Si vous êtes nombreux, Gemini répondra plus souvent « saturé » ; la limite par compte évite qu'une seule personne épuise le quota de tout le monde.
+Toutes les requêtes passent par cette clé : son quota gratuit est partagé entre tous les comptes. La limite par compte évite qu'une seule personne épuise le quota de tout le monde.
+
+Quand le modèle principal de Gemini est saturé, Hermione passe automatiquement au modèle rapide (Gemini Flash Lite), qui a son propre quota. Tu peux ajouter d'autres modèles de secours partagés, utilisés dans cet ordre, en créant leurs clés gratuites et en les ajoutant aux secrets des Edge Functions :
+
+| Secret | Service | Remarque |
+| --- | --- | --- |
+| `MISTRAL_API_KEY` | [Mistral](https://console.mistral.ai) | Hébergé en Europe, quota gratuit généreux. L'offre gratuite peut utiliser les requêtes pour entraîner ses modèles. |
+| `GROQ_API_KEY` | [Groq](https://console.groq.com/keys) | Très rapide, pour les tâches courtes (traductions, vocabulaire) : les articles entiers dépassent sa limite gratuite. |
+| `OPENROUTER_API_KEY` | [OpenRouter](https://openrouter.ai/settings/keys) | Modèles gratuits variés, environ 50 requêtes par jour. |
+
+Les modèles utilisés peuvent être imposés avec `MISTRAL_MODEL`, `GROQ_MODEL` ou `OPENROUTER_MODEL`, par exemple si un service retire un modèle. Après avoir ajouté un secret, redéploie la fonction `gemini` (même code) pour qu'elle le prenne en compte.
 
 ### 3. Publier sur GitHub Pages
 

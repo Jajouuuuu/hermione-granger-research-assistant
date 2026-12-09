@@ -4,7 +4,7 @@ import { LLMError, ProviderUnavailable } from "./errors.js";
 import { config } from "../../config.js";
 import { db } from "../data/db.js";
 import { GeminiProvider, SharedGeminiProvider } from "./gemini.js";
-import { FALLBACKS, OpenAICompatProvider } from "./openai.js";
+import { FALLBACKS, OpenAICompatProvider, SharedOpenAICompatProvider } from "./openai.js";
 import { parseJson } from "./schema.js";
 
 export { LLMError };
@@ -12,7 +12,11 @@ export { LLMError };
 const pausedUntil = new Map();
 const gemini = new GeminiProvider(settings);
 
-const sharedReady = () => db.mode === "cloud" && Boolean(db.client) && config.sharedAi !== false;
+const SHARED_FALLBACKS = ["mistral", "groq", "openrouter"];
+let sharedNames = new Set(["gemini"]);
+
+const cloudReady = () => db.mode === "cloud" && Boolean(db.client) && config.sharedAi !== false;
+const sharedReady = (name) => cloudReady() && sharedNames.has(name);
 
 async function sharedConnection() {
   const { data } = await db.client.auth.getSession();
@@ -20,12 +24,27 @@ async function sharedConnection() {
   return { url: config.supabaseUrl.replace(/\/$/, ""), anonKey: config.supabaseAnonKey, token: data.session.access_token };
 }
 
+export async function refreshSharedProviders() {
+  if (!cloudReady()) return [];
+  try {
+    const { url, anonKey, token } = await sharedConnection();
+    const response = await fetch(`${url}/functions/v1/gemini`, { headers: { Authorization: `Bearer ${token}`, apikey: anonKey } });
+    if (response.ok) {
+      const data = await response.json();
+      if (Array.isArray(data.providers)) sharedNames = new Set(data.providers);
+    }
+  } catch {}
+  return [...sharedNames];
+}
+
 const shared = new SharedGeminiProvider(settings, sharedReady, sharedConnection);
+const sharedLite = new SharedGeminiProvider(settings, sharedReady, sharedConnection, { lite: true });
 const fallbacks = Object.fromEntries(Object.keys(FALLBACKS).map((name) => [name, new OpenAICompatProvider(name, settings)]));
+const sharedFallbacks = SHARED_FALLBACKS.map((name) => new SharedOpenAICompatProvider(name, settings, sharedReady, sharedConnection));
 
 function providers() {
   const order = (settings.fallbackOrder || []).filter((name) => fallbacks[name]);
-  return [gemini, shared, ...order.map((name) => fallbacks[name])];
+  return [gemini, shared, sharedLite, ...sharedFallbacks, ...order.map((name) => fallbacks[name])];
 }
 
 export function available() {
@@ -33,10 +52,10 @@ export function available() {
 }
 
 export function fallbackLabels() {
-  return providers()
+  return [...new Set(providers()
     .slice(2)
     .filter((p) => p.available)
-    .map((p) => p.label);
+    .map((p) => p.label))];
 }
 
 export function sharedAvailable() {

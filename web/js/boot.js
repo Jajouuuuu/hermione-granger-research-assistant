@@ -27,7 +27,11 @@ function fail(error) {
       boot.hidden = true;
       showAuth(async () => {
         boot.hidden = false;
-        await start();
+        try {
+          await start();
+        } catch (error) {
+          fail(error);
+        }
       });
     }
   } catch (error) {

@@ -113,8 +113,12 @@ export class GeminiProvider {
     return body;
   }
 
+  modelFor(fast) {
+    return fast ? this.settings.geminiFastModel || this.settings.geminiModel : this.settings.geminiModel;
+  }
+
   async json({ prompt, schema, doc, system, fast, temperature }) {
-    const model = fast ? this.settings.geminiFastModel || this.settings.geminiModel : this.settings.geminiModel;
+    const model = this.modelFor(fast);
     const body = await this.body([{ role: "user", text: prompt }], doc, system, {
       temperature,
       responseMimeType: "application/json",
@@ -126,7 +130,7 @@ export class GeminiProvider {
 
   async *stream({ messages, doc, system, temperature }) {
     const body = await this.body(messages, doc, system, { temperature });
-    const response = await this.post(this.settings.geminiModel, body, true);
+    const response = await this.post(this.modelFor(false), body, true);
     const reader = response.body.getReader();
     const decoder = new TextDecoder();
     let buffer = "";
@@ -158,28 +162,34 @@ export class GeminiProvider {
 }
 
 export class SharedGeminiProvider extends GeminiProvider {
-  constructor(settings, isAvailable, connection) {
+  constructor(settings, isAvailable, connection, { lite = false } = {}) {
     super(settings);
-    this.name = "shared";
-    this.label = "Gemini";
+    this.name = lite ? "shared-lite" : "shared";
+    this.label = lite ? "Gemini Lite" : "Gemini";
+    this.lite = lite;
     this.isAvailable = isAvailable;
     this.connection = connection;
     this.inlineLimit = 8 * 1024 * 1024;
   }
 
   get available() {
-    return this.isAvailable();
+    if (this.lite && this.settings.geminiFastModel === this.settings.geminiModel) return false;
+    return this.isAvailable("gemini");
+  }
+
+  modelFor(fast) {
+    return this.lite ? this.settings.geminiFastModel || this.settings.geminiModel : super.modelFor(fast);
   }
 
   async post(model, body, stream) {
-    if (!this.isAvailable()) throw new ProviderUnavailable("clé partagée réservée aux comptes connectés");
+    if (!this.isAvailable("gemini")) throw new ProviderUnavailable("clé partagée réservée aux comptes connectés");
     const { url, anonKey, token } = await this.connection();
     let response;
     try {
       response = await fetch(`${url}/functions/v1/gemini`, {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}`, apikey: anonKey },
-        body: JSON.stringify({ model, stream, payload: body }),
+        body: JSON.stringify({ provider: "gemini", model, stream, payload: body }),
       });
     } catch (error) {
       throw networkError(error);
